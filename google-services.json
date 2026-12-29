@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "241348989355",
+    "project_id": "asy-syakiroh",
+    "storage_bucket": "asy-syakiroh.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:241348989355:android:4d4aa85bf14b18d6ed82ee",
+        "android_client_info": {
+          "package_name": "id.asysyakiroh.digital"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAx_U66sLqtAzJKpb14HgRaGh1Mnuyaq7Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

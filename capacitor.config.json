@@ -1,1 +1,20 @@
-{"appId": "id.asysyakiroh.digital", "appName": "Asy-Syakiroh Digital", "webDir": "dist", "android": {"adjustMarginsForEdgeToEdge": "force"}, "backgroundColor": "#04261a"}
+{
+  "appId": "id.asysyakiroh.digital",
+  "appName": "Asy-Syakiroh Digital",
+  "webDir": "dist",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "force"
+  },
+  "backgroundColor": "#04261a",
+  "server": {
+    "url": "https://musolla-asy-syakiroh.vercel.app"
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": [
+        "alert",
+        "sound"
+      ]
+    }
+  }
+}

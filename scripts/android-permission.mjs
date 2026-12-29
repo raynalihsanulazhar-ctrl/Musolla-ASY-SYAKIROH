@@ -1,4 +1,6 @@
 import {existsSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'fs'
+// konfigurasi Firebase untuk notifikasi realtime
+if(existsSync('android/app'))copyFileSync('google-services.json','android/app/google-services.json')
 // suara azan untuk notifikasi
 if(existsSync('android/app/src/main')){
   mkdirSync('android/app/src/main/res/raw',{recursive:true})

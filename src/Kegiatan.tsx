@@ -1,5 +1,6 @@
 import {useState,FormEvent} from 'react'
 import {db,useRows} from './lib'
+import {kirimNotif} from './server'
 import {InfoTpa} from './Public'
 const KAT=['Agenda','Kajian rutin','Pengajian','Ramadan','Tarawih','Tadarus','Jumat Berkah','Sosial','Hari besar','Imam dan muazin']
 export default function Kegiatan({admin}:{admin?:boolean}){
@@ -16,6 +17,7 @@ export default function Kegiatan({admin}:{admin?:boolean}){
     }
     const t=db.from('events'),r=await(edit?t.update(v).eq('id',edit.id):t.insert(v)).select()
     if(r.error||!r.data.length)return setMsg('Gagal: '+(r.error?.message??'tidak ada izin'))
+    if(!edit&&r.data[0].status==='terjadwal')kirimNotif('events',r.data[0].id)
     setMsg('Tersimpan.');setEdit(null);form.reset();reload()
   }
   async function hapus(id:string){

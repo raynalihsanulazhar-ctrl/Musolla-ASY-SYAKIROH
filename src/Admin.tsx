@@ -1,11 +1,13 @@
 import {useEffect,useState,FormEvent} from 'react'
+import {Menu} from 'lucide-react'
 import Kegiatan from './Kegiatan'
 import {Tpa,Inventaris,Ringkasan,Pengaturan} from './Modul'
 import {db,rp,useRows} from './lib'
 import {Tampilan} from './tampilan'
+import {kirimNotif} from './server'
 
 export default function Admin(){
-  const [user,setUser]=useState<boolean|null>(null),[err,setErr]=useState(''),[tab,setTab]=useState('Ringkasan')
+  const [user,setUser]=useState<boolean|null>(null),[err,setErr]=useState(''),[tab,setTab]=useState('Ringkasan'),[buka,setBuka]=useState(false)
   useEffect(()=>{db.auth.getSession().then(r=>setUser(!!r.data.session))
     const {data}=db.auth.onAuthStateChange((_,s)=>setUser(!!s));return()=>data.subscription.unsubscribe()},[])
   async function login(e:FormEvent<HTMLFormElement>){
@@ -17,11 +19,13 @@ export default function Admin(){
   useEffect(()=>{if(user)db.auth.getUser().then(async u=>{const r=await db.from('profiles').select('role').eq('id',u.data.user?.id).single();setSup(r.data?.role==='super_admin')});else setSup(false)},[user])
   if(user===null)return <p>Memuat...</p>
   if(!user)return <form onSubmit={login}><h2>Masuk pengurus</h2><input name="e" type="email" placeholder="Email" required/><input name="p" type="password" placeholder="Password" required/><button>Masuk</button><p>{err}</p></form>
-  return <div className="admin"><div className="tabs">{['Ringkasan','TPA','Inventaris','Pengaturan','Keuangan','Donasi','Pengumuman','Kegiatan','Layanan',...(sup?['Tampilan']:[])].map(t=><button key={t} className={t===tab?'on':''} onClick={()=>setTab(t)}>{t}</button>)}<button onClick={()=>db.auth.signOut()}>Keluar</button></div>
+  return <div className="admin"><button className="tombol-menu" aria-expanded={buka} onClick={()=>setBuka(true)}><Menu size={20}/>{tab}</button>
+    {buka&&<div className="tirai" onClick={()=>setBuka(false)}/>}
+    <div className={buka?'tabs buka':'tabs'}>{['Ringkasan','TPA','Inventaris','Pengaturan','Keuangan','Donasi','Pengumuman','Kegiatan','Layanan',...(sup?['Tampilan']:[])].map(t=><button key={t} className={t===tab?'on':''} onClick={()=>{setTab(t);setBuka(false);scrollTo(0,0)}}>{t}</button>)}<button onClick={()=>db.auth.signOut()}>Keluar</button></div>
     <div className="isi">{tab==='Tampilan'&&sup?<Tampilan/>:tab==='Ringkasan'?<Ringkasan/>:tab==='TPA'?<Tpa/>:tab==='Inventaris'?<Inventaris/>:tab==='Pengaturan'?<Pengaturan sup={sup}/>:tab==='Keuangan'?<Keuangan/>:tab==='Donasi'?<Donasi/>:tab==='Pengumuman'?<Pengumuman/>:tab==='Kegiatan'?<Kegiatan admin/>:<Tiket/>}</div></div>
 }
-async function run(q:PromiseLike<{error:any,data?:any}>,reload:()=>void){
-  const r=await q;if(r.error)alert('Gagal: '+r.error.message);else if(Array.isArray(r.data)&&!r.data.length)alert('Anda tidak memiliki izin.');reload()
+async function run(q:PromiseLike<{error:any,data?:any}>,reload:()=>void,sukses?:(data:any)=>void){
+  const r=await q;if(!r.error&&r.data?.length)sukses?.(r.data);if(r.error)alert('Gagal: '+r.error.message);else if(Array.isArray(r.data)&&!r.data.length)alert('Anda tidak memiliki izin.');reload()
 }
 function Keuangan(){
   const {rows,err,reload}=useRows('financial_transactions')
@@ -65,7 +69,7 @@ function Pengumuman(){
   const {rows,reload}=useRows('announcements'),[edit,setEdit]=useState<any>(null)
   function save(e:FormEvent<HTMLFormElement>){
     e.preventDefault();const form=e.currentTarget,v=Object.fromEntries(new FormData(form)),t=db.from('announcements')
-    run((edit?t.update(v).eq('id',edit.id):t.insert(v)).select(),()=>{setEdit(null);form.reset();reload()})
+    run((edit?t.update(v).eq('id',edit.id):t.insert(v)).select(),()=>{setEdit(null);form.reset();reload()},edit?undefined:d=>kirimNotif('announcements',d[0].id))
   }
   return <><form onSubmit={save} key={edit?.id??'new'}><input name="title" defaultValue={edit?.title} placeholder="Judul" required/><textarea name="body" defaultValue={edit?.body} placeholder="Isi" required/><button>{edit?'Simpan perubahan':'Terbitkan'}</button></form>
     {rows.map(r=><article key={r.id}><h3>{r.title}</h3><button onClick={()=>setEdit(r)}>Edit</button> <button onClick={()=>confirm('Hapus?')&&run(db.from('announcements').delete().eq('id',r.id).select(),reload)}>Hapus</button></article>)}</>

@@ -80,16 +80,23 @@ nav{background:#05301ff5;border-color:var(--line)}nav a.active{text-shadow:0 0 1
 .ringkasan h2{margin-top:8px;text-align:left;font-size:1.1rem}
 .ringkasan li{padding:14px 18px}.ringkasan li:last-child{border-bottom:0}
 
-/* Menu pengurus: geser di HP, sidebar di layar lebar */
+/* Menu pengurus: sidebar geser di HP, sidebar tetap di layar lebar */
 main>.admin{max-width:920px}
-.admin>.tabs{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding-bottom:6px}
-.admin>.tabs button{flex:none}
 .isi{min-width:0}.isi>:first-child{margin-top:0}
+.tombol-menu{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.tirai{position:fixed;inset:0;background:#000a;z-index:30}
+.admin>.tabs{position:fixed;z-index:40;top:0;bottom:0;left:0;width:min(260px,80vw);flex-direction:column;flex-wrap:nowrap;gap:4px;margin:0;overflow-y:auto;background:#05301f;border-right:1px solid var(--line);padding:calc(16px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));transform:translateX(-100%);visibility:hidden;transition:transform .2s,visibility .2s}
+.admin>.tabs.buka{transform:none;visibility:visible}
+.admin>.tabs button{flex:none;text-align:left;border-radius:12px;padding:12px 14px}
+.admin>.tabs button:not(.on){background:none;border-color:transparent}
+.admin>.tabs button:last-child{margin-top:8px;border-color:var(--line)}
 @media(min-width:760px){
+  .tombol-menu,.tirai{display:none}
   .admin{display:grid;grid-template-columns:190px minmax(0,1fr);gap:20px;align-items:start}
-  .admin>.tabs{flex-direction:column;gap:4px;margin:0;padding:10px;position:sticky;top:16px;max-height:calc(100vh - 120px);overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:20px}
-  .admin>.tabs button{text-align:left;border-radius:12px;padding:9px 14px}
-  .admin>.tabs button:not(.on){background:none;border-color:transparent}
-  .admin>.tabs button:not(.on):hover{background:#ffffff12}
-  .admin>.tabs button:last-child{margin-top:8px;border-color:var(--line)}
+  .admin>.tabs{position:sticky;top:16px;bottom:auto;width:auto;max-height:calc(100vh - 120px);transform:none;visibility:visible;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px}
 }
+
+/* Isi tidak boleh lebih lebar dari layar HP */
+body{overflow-wrap:anywhere}
+form,label{grid-template-columns:minmax(0,1fr)}
+form>*,label>*,input,select,textarea{min-width:0;max-width:100%}
