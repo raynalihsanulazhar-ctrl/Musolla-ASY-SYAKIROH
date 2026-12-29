@@ -166,3 +166,42 @@ button.hapus{background:#a9322b;border-color:#ffffff33}
 .berikut span{font-weight:800;font-size:1.05rem}.berikut strong{font-size:1.9rem;line-height:1.25;font-variant-numeric:tabular-nums}
 .siluet{position:absolute;left:0;bottom:-1px;width:100%;height:38px;fill:#0b5436}
 @media print{.lentera,.bingkai,.siluet{display:none}}
+
+/* Langit hidup di kotak hitung mundur */
+.berikut{isolation:isolate;padding:0 0 40px;color:#fff;border-color:var(--gold);background:none;text-shadow:0 1px 6px #000c;box-shadow:0 6px 16px #0008}
+.langit{position:relative;justify-self:stretch;height:124px;margin-bottom:4px;--a:#0f2b5e;--z:#06122b}
+.langit::before{content:"";position:absolute;inset:0 0 -150px;z-index:-1;background:linear-gradient(var(--a),var(--z));transition:filter 1s}
+.langit.malam{--a:#050b24;--z:#14285a}
+.langit.fajar{--a:#2b3170;--z:#e9885f}
+.langit.pagi{--a:#2f86d6;--z:#86b9d8}
+.langit.siang{--a:#0d6fd1;--z:#4f9fda}
+.langit.sore{--a:#3a6fae;--z:#d8922f}
+.langit.senja{--a:#35205e;--z:#d4553a}
+.langit.berawan::before{filter:saturate(.75) brightness(.95)}
+.langit.mendung::before,.langit.kabut::before{filter:saturate(.3) brightness(.85)}
+.langit.hujan::before{filter:saturate(.3) brightness(.65)}
+.langit.badai::before{filter:saturate(.25) brightness(.45)}
+.lintasan{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff7;stroke-width:1.2;stroke-dasharray:3 5}.lintasan path{vector-effect:non-scaling-stroke}
+.matahari,.bulan{position:absolute;width:28px;height:28px;border-radius:50%;translate:-50% -50%;transition:left 1s linear,top 1s linear}
+.matahari{background:radial-gradient(#fffbe0 30%,#ffd23f 70%);box-shadow:0 0 14px 5px #ffd23f99;animation:sinar 3s ease-in-out infinite}
+.sore .matahari,.fajar .matahari{background:radial-gradient(#fff0c0 30%,#ff9a2e 70%);box-shadow:0 0 16px 6px #ff8c2e99}
+.mendung .matahari,.hujan .matahari,.badai .matahari,.kabut .matahari{opacity:.7}
+.bulan{box-shadow:inset -8px 3px 0 0 #fdf3c4;rotate:-20deg;filter:drop-shadow(0 0 8px #fdf3c4aa)}
+.bintang i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:kelip 2.8s ease-in-out infinite}
+.mendung .bintang,.hujan .bintang,.badai .bintang,.kabut .bintang{display:none}
+.awan{position:absolute;left:-70px;width:56px;height:18px;border-radius:99px;background:#fff;opacity:.75;animation:melaju linear infinite}
+.awan::before,.awan::after{content:"";position:absolute;border-radius:50%;background:inherit;left:9px;bottom:6px;width:22px;height:22px}.awan::after{left:26px;width:17px;height:17px}
+.malam .awan,.senja .awan{opacity:.3}.hujan .awan,.badai .awan,.mendung .awan{background:#c3ccd4;opacity:.55}
+.kabut .awan{width:130px;filter:blur(8px)}
+.hujan-turun{position:absolute;inset:0 0 -130px;overflow:hidden;pointer-events:none}
+.hujan-turun i{position:absolute;top:-16px;width:1.5px;height:13px;background:linear-gradient(#cfe6ff00,#cfe6ffcc);rotate:12deg;animation:jatuh .9s linear infinite}
+.kilat{position:absolute;inset:0 0 -150px;background:#fff;opacity:0;animation:kilat 6s infinite}
+.info-cuaca{position:absolute;left:50%;bottom:6px;translate:-50% 0;white-space:nowrap;font-size:.75rem;font-weight:700;padding:1px 12px;border-radius:99px;background:#0006}
+.berikut>span,.berikut>strong{position:relative}
+.siluet{fill:#063a25}
+@keyframes sinar{50%{box-shadow:0 0 22px 9px #ffd23f66}}
+@keyframes kelip{50%{opacity:.15}}
+@keyframes melaju{to{left:105%}}
+@keyframes jatuh{to{transform:translateY(270px)}}
+@keyframes kilat{0%,91%,95%,100%{opacity:0}92%,96%{opacity:.6}}
+@media(prefers-reduced-motion:reduce){.langit *{animation:none!important}.awan{left:20%}}

@@ -5,6 +5,7 @@ import {useEffect,useState,FormEvent} from 'react'
 import {Coordinates,CalculationParameters,PrayerTimes} from 'adhan'
 import {db,ready,useRows,hijri} from './lib'
 import {Kubah,Siluet} from './Hiasan'
+import Langit from './Langit'
 export const jam=(d:Date)=>d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:zona()})
 
 export const times=(day:Date,s?:any)=>{
@@ -33,14 +34,14 @@ export function Home(){
         <div className="clock">{now.toLocaleTimeString('id-ID',{timeZone:zona()})} <small>{label()}</small></div>
         <p className="tanggal"><Calendar size={18}/><span>{now.toLocaleDateString('id-ID',{dateStyle:'full',timeZone:zona()})}</span></p>
         <p className="tanggal"><Moon size={17}/><span>{hijri(now)}</span></p>
-        <div className="berikut"><span>Menuju {next[0]}, {jam(next[1])}</span><strong>{sisa}</strong><Siluet/></div>
+        <div className="berikut"><Langit now={now} jadwal={today} lat={lokasi()?.lat??s?.latitude??-6.2383} lng={lokasi()?.lng??s?.longitude??106.9756}/><span>Menuju {next[0]}, {jam(next[1])}</span><strong>{sisa}</strong><Siluet/></div>
       </div>
     </header>
     <section className="jadwal">
       <h2>Jadwal salat hari ini</h2>
       <p>{lokasi()?'Mengikuti lokasi Anda.':'Mengikuti lokasi musholla.'} <button onClick={ganti}>{lokasi()?'Pakai lokasi musholla':'Ikuti lokasi saya'}</button></p>
       <ol>{today.map(([n,t])=><li key={n} className={n===next[0]&&t>now?'on':''}><span>{(()=>{const I=n===next[0]&&t>now?Landmark:n==='Isya'?Moon:n==='Zuhur'||n==='Terbit'?Sun:n==='Magrib'?Sunset:Sunrise;return <I size={22}/>})()}{n}</span><b>{jam(t)}</b></li>)}</ol>
-      <p>Iqamah {s?.iqamah_menit??10} menit setelah azan.</p>
+      <p>Iqamah {s?.iqamah_menit??10} menit setelah azan. Data cuaca: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" style={{color:'inherit'}}>Open-Meteo</a>.</p>
     </section>
     <div className="pintas">
       <Link to="/tanya"><HeartHandshake/><b>Tanya Islam</b><span>Tanya jawab agama dengan AI</span></Link>
