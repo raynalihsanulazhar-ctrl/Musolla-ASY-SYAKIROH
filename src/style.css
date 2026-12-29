@@ -128,3 +128,16 @@ article>label,article>label textarea{width:100%}article>label{margin-bottom:10px
 @keyframes putar{to{transform:rotate(360deg)}}
 @keyframes isi{from{width:0}to{width:100%}}
 @media print{.splash{display:none}}
+
+/* Tabel imsakiyah: angka tidak boleh patah, baris pertama = hari ini */
+.geser{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px}
+.geser table{width:100%;font-size:clamp(10px,3.1vw,15px);font-variant-numeric:tabular-nums;overflow-wrap:normal}
+.geser th,.geser td{white-space:nowrap;text-align:center;padding:10px 2px}
+.geser th{color:var(--gold);font-size:.9em}
+.geser tbody tr:first-child td{background:#f2c95c26;font-weight:700}
+.geser tbody tr:last-child td{border-bottom:0}
+body:has(.geser) .apung{display:none}
+
+/* Hapus kegiatan */
+button.hapus{background:#a9322b;border-color:#ffffff33}
+.lewat{opacity:.75}
