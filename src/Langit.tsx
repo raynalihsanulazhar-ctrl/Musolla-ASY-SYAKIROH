@@ -4,6 +4,11 @@ import {useEffect,useState} from 'react'
 type Cuaca={kode:number,suhu:number,jam:number}
 const MENIT=60000,HARI=86400000
 
+// Model cuaca sering melaporkan gerimis tipis padahal langit terang. Hujan hanya ditampilkan
+// kalau curahnya minimal 0,2 mm per 15 menit, selain itu dinilai dari tutupan awan.
+const kodeNyata=(kode:number,hujan:number,awan:number)=>
+  kode<51||hujan>=0.2?kode:awan>=85?3:awan>=55?2:awan>=25?1:0
+
 // Kode cuaca WMO dari Open-Meteo
 const jenisCuaca=(k:number):[string,string]=>
   k>=95?['badai','Hujan petir']:k>=80?['hujan','Hujan']:k>=71&&k<=77?['mendung','Bersalju']:k>=61?['hujan','Hujan']:k>=51?['hujan','Gerimis']:
@@ -12,7 +17,7 @@ const jenisCuaca=(k:number):[string,string]=>
 function useCuaca(lat:number,lng:number){
   const [c,set]=useState<Cuaca|null>(null)
   useEffect(()=>{
-    const kunci='cuaca:'+lat.toFixed(2)+','+lng.toFixed(2)
+    const kunci='cuaca2:'+lat.toFixed(2)+','+lng.toFixed(2)
     let aktif=true;set(null)
     async function ambil(){
       try{
@@ -20,9 +25,9 @@ function useCuaca(lat:number,lng:number){
         if(lama&&Date.now()-lama.jam<3600000)set(lama)
       }catch{}
       try{
-        const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lng.toFixed(3)}&current=temperature_2m,weather_code`)
+        const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lng.toFixed(3)}&current=temperature_2m,weather_code,precipitation,cloud_cover`)
         const x=(await r.json()).current
-        const baru={kode:x.weather_code,suhu:Math.round(x.temperature_2m),jam:Date.now()}
+        const baru={kode:kodeNyata(x.weather_code,x.precipitation??0,x.cloud_cover??0),suhu:Math.round(x.temperature_2m),jam:Date.now()}
         if(!aktif||!Number.isFinite(baru.kode))return
         set(baru);try{localStorage.setItem(kunci,JSON.stringify(baru))}catch{}
       }catch{}
