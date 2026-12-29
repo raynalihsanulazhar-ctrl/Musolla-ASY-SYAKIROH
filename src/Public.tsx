@@ -1,16 +1,17 @@
+import {lokasi,zona,label,ganti} from './lokasi'
 import {Link} from 'react-router-dom'
-import {HeartHandshake,Calendar,ClipboardList,BookOpen,Sunrise,Sunset,Sun,Moon,Landmark} from 'lucide-react'
+import {HeartHandshake,Calendar,ClipboardList,BookOpen,Wallet,Sunrise,Sunset,Sun,Moon,Landmark} from 'lucide-react'
 import {useEffect,useState,FormEvent} from 'react'
 import {Coordinates,CalculationParameters,PrayerTimes} from 'adhan'
 import {db,ready,useRows,hijri} from './lib'
-export const jam=(d:Date)=>d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})
+export const jam=(d:Date)=>d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:zona()})
 
 export const times=(day:Date,s?:any)=>{
-    const [y,m,d]=day.toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'}).split('-').map(Number)
+    const [y,m,d]=day.toLocaleDateString('en-CA',{timeZone:zona()}).split('-').map(Number)
     const p=new CalculationParameters('Other',s?.fajr_angle??20,s?.isha_angle??18)
     const o=s?.ihtiyat??2
     p.adjustments={fajr:o,sunrise:-o,dhuhr:o,asr:o,maghrib:o,isha:o}
-    const t=new PrayerTimes(new Coordinates(s?.latitude??-6.2383,s?.longitude??106.9756),new Date(y,m-1,d),p)
+    const t=new PrayerTimes(new Coordinates(lokasi()?.lat??s?.latitude??-6.2383,lokasi()?.lng??s?.longitude??106.9756),new Date(y,m-1,d),p)
     return [['Imsak',new Date(+t.fajr-600000)],['Subuh',t.fajr],['Terbit',t.sunrise],['Zuhur',t.dhuhr],['Asar',t.asr],['Magrib',t.maghrib],['Isya',t.isha]] as [string,Date][]
   }
 export const InfoTpa=()=><section className="tpa-bagian"><h2>TPA Al Hayat</h2><article className="tpa"><img src="/tpa.jpg" alt="Logo TPA Al Hayat VIPT"/>
@@ -29,18 +30,20 @@ export function Home(){
       <h1><img className="logo" src="/logo.png" alt="Musholla Asy-Syakiroh, Villa Indah Pulo Timaha"/></h1>
       <p className="alamat">RT 10/11 RW 021, Bekasi</p>
       <div className="waktu">
-        <div><div className="clock">{now.toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta'})}</div>
-          <p>{now.toLocaleDateString('id-ID',{dateStyle:'full',timeZone:'Asia/Jakarta'})}<br/>{hijri(now)}</p></div>
+        <div><div className="clock">{now.toLocaleTimeString('id-ID',{timeZone:zona()})} <small>{label()}</small></div>
+          <p>{now.toLocaleDateString('id-ID',{dateStyle:'full',timeZone:zona()})}<br/>{hijri(now)}</p></div>
         <div className="berikut"><span>Menuju {next[0]}, {jam(next[1])}</span><strong>{sisa}</strong></div>
       </div>
     </header>
     <section className="jadwal">
       <h2>Jadwal salat hari ini</h2>
+      <p>{lokasi()?'Mengikuti lokasi Anda.':'Mengikuti lokasi musholla.'} <button onClick={ganti}>{lokasi()?'Pakai lokasi musholla':'Ikuti lokasi saya'}</button></p>
       <ol>{today.map(([n,t])=><li key={n} className={n===next[0]&&t>now?'on':''}><span>{(()=>{const I=n===next[0]&&t>now?Landmark:n==='Isya'?Moon:n==='Zuhur'||n==='Terbit'?Sun:n==='Magrib'?Sunset:Sunrise;return <I size={22}/>})()}{n}</span><b>{jam(t)}</b></li>)}</ol>
       <p>Iqamah {s?.iqamah_menit??10} menit setelah azan.</p>
     </section>
     <div className="pintas">
       <Link to="/infaq"><HeartHandshake/><b>Infaq</b><span>Kirim sedekah dan bukti transfer</span></Link>
+      <Link to="/kas"><Wallet/><b>Laporan kas</b><span>Lihat pemasukan dan pengeluaran</span></Link>
       <Link to="/kegiatan"><Calendar/><b>Kegiatan</b><span>Kajian dan agenda musholla</span></Link>
       <Link to="/layanan"><ClipboardList/><b>Layanan</b><span>Ajukan permohonan jamaah</span></Link>
       <Link to="/ibadah"><BookOpen/><b>Al-Qur’an dan doa</b><span>Baca, dzikir, arah kiblat</span></Link>
@@ -67,6 +70,7 @@ export function Infaq(){
     form.reset();setMsg('Konfirmasi terkirim. Menunggu verifikasi pengurus.')
   }
   return <><h2>Infaq dan sedekah</h2>
+    <p><Link to="/kas">Lihat laporan kas musholla</Link></p>
     <p>{s?.bank_account||'Sedekah bisa dikirim lewat QRIS di bawah ini.'}</p>
     <figure className="qris"><img src={s?.qris_url||'/qris.jpg'} alt="QRIS Musholla Asy-Syakiroh"/>
       <figcaption>Pindai dengan aplikasi bank atau dompet digital. Pastikan nama penerima MUSHOLLA ASY - SYAKIROH.<br/><a href={s?.qris_url||'/qris.jpg'} download="qris-asy-syakiroh.jpg">Simpan gambar QRIS</a></figcaption></figure>

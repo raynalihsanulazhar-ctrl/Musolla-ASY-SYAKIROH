@@ -62,3 +62,4 @@ nav{background:#05301ff5;border-color:var(--line)}nav a.active{text-shadow:0 0 1
 .menu-ibadah button{display:grid;justify-items:center;align-content:start;gap:6px;padding:12px 4px;font-size:.8rem;line-height:1.25;background:var(--card);border:1px solid var(--line);border-radius:16px;color:var(--ink)}
 .menu-ibadah svg{color:var(--gold)}.menu-ibadah .on{background:var(--gold);color:#22190a}.menu-ibadah .on svg{color:#22190a}
 .cari{display:grid;grid-template-columns:1fr auto;gap:8px}.cari input,.cari select{min-width:0}
+.clock small{font-size:.35em}.jadwal>p button{padding:6px 12px;font-size:.85rem;margin-left:6px}

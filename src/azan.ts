@@ -2,6 +2,7 @@ import {Capacitor} from '@capacitor/core'
 import {LocalNotifications} from '@capacitor/local-notifications'
 import {db,ready} from './lib'
 import {times,jam} from './Public'
+import {label} from './lokasi'
 
 const channelId='azan-suara'
 const salat=['Subuh','Zuhur','Asar','Magrib','Isya']
@@ -31,7 +32,7 @@ export async function pasangAzan(){
     const notifications=Array.from({length:30},(_,i)=>times(new Date(Date.now()+i*86400000),s)
       .filter(([n,t])=>salat.includes(n)&&+t>Date.now())
       .map(([n,t])=>({id:i*10+salat.indexOf(n)+1,channelId,title:'Waktu '+n+' telah tiba',
-        body:jam(t)+' WIB, Musholla Asy-Syakiroh',schedule:{at:t,allowWhileIdle:true}}))).flat()
+        body:jam(t)+' '+label()+', Musholla Asy-Syakiroh',schedule:{at:t,allowWhileIdle:true}}))).flat()
     await LocalNotifications.schedule({notifications})
   }finally{jalan=false}
 }
