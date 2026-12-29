@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react'
 import {Coordinates,Qibla} from 'adhan'
-import {useRows} from './lib'
+import {useRows,hijri} from './lib'
 import {times,jam} from './Public'
 const API='https://equran.id/api/v2/surat'
 const JUZ='1:1 2:142 2:253 3:93 4:24 4:148 5:82 6:111 7:88 8:41 9:93 11:6 12:53 15:1 17:1 18:75 21:1 23:1 25:21 27:56 29:46 33:31 36:28 39:32 41:47 46:1 51:31 58:1 67:1 78:1'.split(' ')
@@ -66,10 +66,9 @@ function Kiblat(){
 function Kalender(){
   const [geser,setGeser]=useState(0),now=new Date(),first=new Date(now.getFullYear(),now.getMonth()+geser,1)
   const n=new Date(first.getFullYear(),first.getMonth()+1,0).getDate()
-  const h=(d:Date,o:Intl.DateTimeFormatOptions)=>d.toLocaleDateString('id-ID-u-ca-islamic-umalqura',o)
   return <><button onClick={()=>setGeser(geser-1)}>Sebelumnya</button> <button onClick={()=>setGeser(geser+1)}>Berikutnya</button>
     <h2>{first.toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</h2>
-    <ul>{Array.from({length:n},(_,i)=>new Date(first.getFullYear(),first.getMonth(),i+1,12)).map(d=><li key={+d} className={d.toDateString()===now.toDateString()?'on':''}><span>{d.toLocaleDateString('id-ID',{weekday:'short',day:'numeric'})}</span><b>{h(d,{day:'numeric',month:'long'})}</b></li>)}</ul>
+    <ul>{Array.from({length:n},(_,i)=>new Date(first.getFullYear(),first.getMonth(),i+1,12)).map(d=><li key={+d} className={d.toDateString()===now.toDateString()?'on':''}><span>{d.toLocaleDateString('id-ID',{weekday:'short',day:'numeric'})}</span><b>{hijri(d,false)}</b></li>)}</ul>
     <small>Perhitungan Umm al-Qura. Awal Ramadan dan Idulfitri mengikuti keputusan pemerintah.</small></>
 }
 function Imsakiyah(){

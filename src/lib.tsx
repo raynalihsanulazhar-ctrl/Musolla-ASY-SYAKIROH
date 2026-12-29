@@ -10,3 +10,11 @@ export function useRows(table:string,order='created_at'){
     .then(r=>{set(r.data??[]);setErr(r.error?.message??'')})},[table,order,n])
   return {rows,err,reload:()=>setN(x=>x+1)}
 }
+
+// Nama bulan ditulis sendiri karena sebagian HP tidak punya nama bulan Hijriah
+const BULAN=['Muharam','Safar','Rabiulawal','Rabiulakhir','Jumadilawal','Jumadilakhir','Rajab','Syakban','Ramadan','Syawal','Zulkaidah','Zulhijah']
+export function hijri(d:Date,tahun=true){
+  const p=new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric',timeZone:'Asia/Jakarta'}).formatToParts(d)
+  const x=(t:string)=>p.find(v=>v.type===t)?.value??''
+  return x('day')+' '+BULAN[parseInt(x('month'))-1]+(tahun?' '+parseInt(x('year'))+' H':'')
+}
