@@ -28,3 +28,30 @@ nav a{display:grid;justify-items:center;color:var(--soft);text-decoration:none;f
 .warn{border:2px solid var(--gold);padding:10px;border-radius:8px}@media print{nav,form,button{display:none}}
 .arab{font-size:1.8rem;line-height:2.4;text-align:right}.tengah{text-align:center}.kompas{font-size:9rem;color:var(--gold);width:200px;margin:auto;border:4px solid var(--em);border-radius:50%}.geser{overflow-x:auto}table{border-collapse:collapse;font-size:14px}td,th{padding:6px;border-bottom:1px solid #8884}img{max-width:100%}.logo{width:100%;max-width:440px;display:block;margin:8px auto}
 .bar{height:14px;background:var(--gold);border-radius:8px}label{display:grid;gap:4px}article select{margin:6px 0}@media print{.tabs{display:none}}
+
+/* Tema zamrud dan emas untuk semua halaman */
+:root{--bg:#04261a;--card:#06301fee;--ink:#f4f8f4;--soft:#b9d3c5;--line:#2f7a55;--gold:#f2c95c;color-scheme:dark}
+body{background:radial-gradient(80% 55% at 50% 0,#14794a,#08472d 45%,#03200f) fixed #04261a;min-height:100vh}
+body::before,body::after{content:"";position:fixed;top:0;bottom:0;width:max(27vw,46vh);z-index:-1;pointer-events:none;background:url(/kiri.jpg) left bottom/cover}
+body::before{left:0;-webkit-mask-image:linear-gradient(90deg,#000 65%,transparent);mask-image:linear-gradient(90deg,#000 65%,transparent)}
+body::after{right:0;background:url(/kanan.jpg) right bottom/cover;-webkit-mask-image:linear-gradient(270deg,#000 65%,transparent);mask-image:linear-gradient(270deg,#000 65%,transparent)}
+@media(max-width:900px){body::before,body::after{width:55vw;opacity:.3}}
+main{max-width:920px}
+.hero{border:2px solid var(--gold);border-radius:110px 110px 28px 28px;box-shadow:0 0 30px #0008,inset 0 0 40px #0006}
+.salam{margin:0 0 4px;color:var(--gold);font-style:italic}
+.waktu{justify-content:center;text-align:center;border-top-color:#f2c95c66}.waktu>div:first-child{flex:1 1 100%}
+.clock{color:var(--gold)}.berikut{flex:0 1 360px;border-radius:99px;padding:8px 24px}
+.jadwal{margin-top:16px;border:1.5px solid var(--line);border-radius:22px;background:var(--card);overflow:hidden;box-shadow:0 8px 30px #0007}
+.jadwal h2{margin:0;padding:14px 20px;background:#0d5434}
+.jadwal ol{display:block;padding:6px 10px}
+.jadwal li,.jadwal li.on{flex-direction:row;justify-content:space-between;align-items:center;background:none;color:var(--ink);border:0;border-bottom:1px solid #ffffff1a;border-radius:0;padding:9px 12px}
+.jadwal li span{display:flex;gap:14px;align-items:center}.jadwal li svg{color:var(--gold)}
+.jadwal li b{font-size:1.05rem;background:#ffffff14;border-radius:99px;padding:2px 16px}
+.jadwal li.on{background:linear-gradient(90deg,#14793f,#0f5f33);border:1px solid #6fe39a;border-radius:99px;box-shadow:0 0 16px #3ddc8466}
+.jadwal li.on b{background:var(--gold);color:#22190a}.jadwal>p{padding:0 22px}
+article,.pintas a,ul{background:var(--card);border-color:var(--line)}ul{border-radius:16px}
+main>form,main>.tengah{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:18px}
+input,select,textarea{background:#021a10}button{background:linear-gradient(#178a52,#0d5c37);border-color:#f2c95c66}
+main>h2:first-child{text-align:center;color:var(--gold);font-size:1.7rem}
+nav{background:#05301ff5;border-color:var(--line)}nav a.active{text-shadow:0 0 12px var(--gold);border-bottom:3px solid var(--gold)}
+@media print{body{background:#fff;color:#000}body::before,body::after{display:none}}

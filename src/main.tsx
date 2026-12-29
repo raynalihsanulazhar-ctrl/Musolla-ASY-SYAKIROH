@@ -7,6 +7,9 @@ import Kegiatan from './Kegiatan'
 import Admin from './Admin'
 import {ready} from './lib'
 import './style.css'
+import {pasangAzan} from './azan'
+pasangAzan()
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pasangAzan()})
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js')
 createRoot(document.getElementById('root')!).render(<BrowserRouter><main>
   {!ready&&<p className="warn">Database belum dihubungkan. Ikuti README.</p>}

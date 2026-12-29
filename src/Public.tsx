@@ -1,5 +1,7 @@
+import {Capacitor} from '@capacitor/core'
+import {cobaAzan} from './azan'
 import {Link} from 'react-router-dom'
-import {HeartHandshake,Calendar,ClipboardList,BookOpen} from 'lucide-react'
+import {HeartHandshake,Calendar,ClipboardList,BookOpen,Sunrise,Sunset,Sun,Moon,Landmark} from 'lucide-react'
 import {useEffect,useState,FormEvent} from 'react'
 import {Coordinates,CalculationParameters,PrayerTimes} from 'adhan'
 import {db,ready,useRows} from './lib'
@@ -23,6 +25,7 @@ export function Home(){
   const sisa=new Date(+next[1]-+now).toISOString().slice(11,19)
   return <div className="beranda">
     <header className="hero">
+      <p className="salam">Assalamu’alaikum</p>
       <h1><img className="logo" src="/logo.png" alt="Musholla Asy-Syakiroh, Villa Indah Pulo Timaha"/></h1>
       <p className="alamat">RT 10/11 RW 021, Bekasi</p>
       <div className="waktu">
@@ -33,8 +36,9 @@ export function Home(){
     </header>
     <section className="jadwal">
       <h2>Jadwal salat hari ini</h2>
-      <ol>{today.map(([n,t])=><li key={n} className={n===next[0]&&t>now?'on':''}><span>{n}</span><b>{jam(t)}</b></li>)}</ol>
+      <ol>{today.map(([n,t])=><li key={n} className={n===next[0]&&t>now?'on':''}><span>{(()=>{const I=n===next[0]&&t>now?Landmark:n==='Isya'?Moon:n==='Zuhur'||n==='Terbit'?Sun:n==='Magrib'?Sunset:Sunrise;return <I size={22}/>})()}{n}</span><b>{jam(t)}</b></li>)}</ol>
       <p>Iqamah {s?.iqamah_menit??10} menit setelah azan.</p>
+      {Capacitor.isNativePlatform()&&<p><button onClick={cobaAzan}>Coba notifikasi azan</button></p>}
     </section>
     <div className="pintas">
       <Link to="/infaq"><HeartHandshake/><b>Infaq</b><span>Kirim sedekah dan bukti transfer</span></Link>

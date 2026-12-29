@@ -1,4 +1,13 @@
-import {existsSync,readFileSync,writeFileSync} from 'fs'
+import {existsSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'fs'
+// suara azan untuk notifikasi
+if(existsSync('android/app/src/main')){
+  mkdirSync('android/app/src/main/res/raw',{recursive:true})
+  copyFileSync('sound/azan.mp3','android/app/src/main/res/raw/azan.mp3')
+}
 const f='android/app/src/main/AndroidManifest.xml'
-if(existsSync(f)){const x=readFileSync(f,'utf8')
-if(!x.includes('ACCESS_FINE_LOCATION'))writeFileSync(f,x.replace('<application','<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n<application'))}
+if(existsSync(f)){
+  let x=readFileSync(f,'utf8')
+  for(const [n,extra] of [['ACCESS_COARSE_LOCATION'],['ACCESS_FINE_LOCATION'],['POST_NOTIFICATIONS'],['USE_EXACT_ALARM'],['SCHEDULE_EXACT_ALARM',' android:maxSdkVersion="32"']])
+    if(!x.includes('permission.'+n+'"'))x=x.replace('<application',`<uses-permission android:name="android.permission.${n}"${extra??''}/>\n<application`)
+  writeFileSync(f,x)
+}
