@@ -24,10 +24,18 @@ function Keuangan(){
   const {rows,err,reload}=useRows('financial_transactions')
   const valid=rows.filter(r=>r.status==='disetujui')
   const saldo=(l:any[])=>l.reduce((s,r)=>s+(r.direction==='masuk'?1:-1)*r.amount,0)
-  function add(e:FormEvent<HTMLFormElement>){
-    e.preventDefault();const form=e.currentTarget
-    run(db.from('financial_transactions').insert(Object.fromEntries(new FormData(form))).select(),()=>{form.reset();reload()})
+  async function add(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();const form=e.currentTarget,d=new FormData(form),file=d.get('bukti') as File;d.delete('bukti')
+    const v:any=Object.fromEntries(d)
+    if(file.size){
+      if(file.size>2e6||!['image/jpeg','image/png','application/pdf'].includes(file.type))return alert('Bukti harus JPG, PNG, atau PDF, maksimal 2 MB.')
+      const path='kas-'+crypto.randomUUID(),up=await db.storage.from('proofs').upload(path,file)
+      if(up.error)return alert('Gagal unggah bukti: '+up.error.message)
+      v.proof_path=path
+    }
+    run(db.from('financial_transactions').insert(v).select(),()=>{form.reset();reload()})
   }
+  async function bukti(p:string){const r=await db.storage.from('proofs').createSignedUrl(p,60);r.data?location.assign(r.data.signedUrl):alert('Bukti tidak dapat dibuka.')}
   const set=(id:string,status:string)=>confirm('Ubah status menjadi '+status+'?')&&run(db.from('financial_transactions').update({status}).eq('id',id).select(),reload)
   function csv(){
     const safe=(v:any)=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"'
@@ -38,10 +46,10 @@ function Keuangan(){
     <ul>{[...new Set(valid.map(r=>r.fund))].map(f=><li key={f}><span>Dana {f}</span><b>{rp(saldo(valid.filter(r=>r.fund===f)))}</b></li>)}</ul>
     <form onSubmit={add}><select name="direction"><option>masuk</option><option>keluar</option></select>
       <select name="fund">{['operasional','pembangunan','jumat','wakaf','zakat','sosial'].map(x=><option key={x}>{x}</option>)}</select>
-      <input name="amount" type="number" min="1" placeholder="Nominal" required/><input name="description" placeholder="Keterangan" required/><button>Simpan transaksi</button></form>
+      <input name="amount" type="number" min="1" placeholder="Nominal" required/><input name="description" placeholder="Keterangan" required/><label>Bukti nota (boleh kosong)<input name="bukti" type="file" accept="image/jpeg,image/png,application/pdf"/></label><button>Simpan transaksi</button></form>
     <button onClick={csv}>Unduh CSV</button> <button onClick={()=>print()}>Cetak</button>
     {rows.map(r=><article key={r.id}><h3>{r.direction} {rp(r.amount)}</h3><p>{r.date}, {r.fund}, {r.description} ({r.status})</p>
-      {r.status==='menunggu'&&<button onClick={()=>set(r.id,'disetujui')}>Setujui</button>} {r.status!=='dibatalkan'&&<button onClick={()=>set(r.id,'dibatalkan')}>Batalkan</button>}</article>)}</>
+      {r.proof_path&&<button onClick={()=>bukti(r.proof_path)}>Lihat bukti</button>} {r.status==='menunggu'&&<button onClick={()=>set(r.id,'disetujui')}>Setujui</button>} {r.status!=='dibatalkan'&&<button onClick={()=>set(r.id,'dibatalkan')}>Batalkan</button>}</article>)}</>
 }
 function Donasi(){
   const {rows,err,reload}=useRows('donations')

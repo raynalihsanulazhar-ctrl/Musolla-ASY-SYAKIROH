@@ -21,8 +21,8 @@ export function Home(){
   const sisa=new Date(+next[1]-+now).toISOString().slice(11,19)
   return <>
     <header className="hero">
-      <p>Assalamualaikum</p><h1>Mushola Asy-Syakiroh</h1>
-      <p>Perumahan Villa Indah Pulo Timaha, RT 10/11 RW 021, Bekasi</p>
+      <p>Assalamualaikum</p><h1><img className="logo" src="/logo.png" alt="Musholla Asy-Syakiroh, Villa Indah Pulo Timaha"/></h1>
+      <p>RT 10/11 RW 021, Bekasi</p>
       <div className="clock">{now.toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta'})} WIB</div>
       <p>{now.toLocaleDateString('id-ID',{dateStyle:'full',timeZone:'Asia/Jakarta'})}<br/>
       {now.toLocaleDateString('id-ID-u-ca-islamic-umalqura',{dateStyle:'long',timeZone:'Asia/Jakarta'})}</p>

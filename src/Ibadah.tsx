@@ -51,7 +51,7 @@ function Kiblat(){
   const [pos,setPos]=useState<number[]|null>(null),[head,setHead]=useState<number|null>(null),[msg,setMsg]=useState('')
   const [lat,lng]=pos??[s?.latitude??-6.2383,s?.longitude??106.9756]
   const arah=Qibla(new Coordinates(lat,lng))
-  const dengar=(e:any)=>{const h=e.webkitCompassHeading??(e.absolute&&e.alpha!=null?360-e.alpha:null);if(h!=null)setHead((h+(screen.orientation?.angle??0))%360)}
+  const [dengar]=useState(()=>(e:any)=>{const h=e.webkitCompassHeading??(e.absolute&&e.alpha!=null?360-e.alpha:null);if(h!=null)setHead((h+(screen.orientation?.angle??0))%360)})
   useEffect(()=>()=>{removeEventListener('deviceorientationabsolute',dengar);removeEventListener('deviceorientation',dengar)},[])
   async function mulai(){
     navigator.geolocation?.getCurrentPosition(p=>setPos([p.coords.latitude,p.coords.longitude]),()=>setMsg('Lokasi ditolak, memakai lokasi mushola.'))
