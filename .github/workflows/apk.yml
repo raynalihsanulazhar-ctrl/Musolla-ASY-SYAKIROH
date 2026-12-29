@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 21}
       - run: npm install && npm run build
-      - run: npx cap add android && npx cap sync android
+      - run: npx cap add android && npx cap sync android && node scripts/android-permission.mjs && npx --yes @capacitor/assets@3 generate --assetPath ikon --android --iconBackgroundColor '#0b3d2e' --splashBackgroundColor '#0b3d2e'
       - run: cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with: {name: asy-syakiroh-apk, path: android/app/build/outputs/apk/debug/app-debug.apk}
