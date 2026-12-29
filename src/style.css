@@ -32,9 +32,9 @@ nav a{display:grid;justify-items:center;color:var(--soft);text-decoration:none;f
 /* Tema zamrud dan emas untuk semua halaman */
 :root{--bg:#04261a;--card:#06301fee;--ink:#f4f8f4;--soft:#b9d3c5;--line:#2f7a55;--gold:#f2c95c;color-scheme:dark}
 body{background:radial-gradient(80% 55% at 50% 0,#14794a,#08472d 45%,#03200f) fixed #04261a;min-height:100vh}
-body::before,body::after{content:"";position:fixed;top:0;bottom:0;width:max(27vw,46vh);z-index:-1;pointer-events:none;background:url(/kiri.jpg) left bottom/cover}
+body::before,body::after{content:"";position:fixed;top:0;bottom:0;width:max(27vw,46vh);z-index:-1;pointer-events:none;background:var(--kiri,url(/kiri.jpg)) left bottom/cover}
 body::before{left:0;-webkit-mask-image:linear-gradient(90deg,#000 65%,transparent);mask-image:linear-gradient(90deg,#000 65%,transparent)}
-body::after{right:0;background:url(/kanan.jpg) right bottom/cover;-webkit-mask-image:linear-gradient(270deg,#000 65%,transparent);mask-image:linear-gradient(270deg,#000 65%,transparent)}
+body::after{right:0;background:var(--kanan,url(/kanan.jpg)) right bottom/cover;-webkit-mask-image:linear-gradient(270deg,#000 65%,transparent);mask-image:linear-gradient(270deg,#000 65%,transparent)}
 @media(max-width:900px){body::before,body::after{width:55vw;opacity:.3}}
 main{max-width:920px}
 .hero{border:2px solid var(--gold);border-radius:110px 110px 28px 28px;box-shadow:0 0 30px #0008,inset 0 0 40px #0006}
@@ -51,7 +51,10 @@ main{max-width:920px}
 .jadwal li.on b{background:var(--gold);color:#22190a}.jadwal>p{padding:0 22px}
 article,.pintas a,ul{background:var(--card);border-color:var(--line)}ul{border-radius:16px}
 main>form,main>.tengah{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:18px}
-input,select,textarea{background:#021a10}button{background:linear-gradient(#178a52,#0d5c37);border-color:#f2c95c66}
+input,select,textarea{background:#021a10}button{background:var(--tombol,linear-gradient(#178a52,#0d5c37));border-color:#f2c95c66}
 main>h2:first-child{text-align:center;color:var(--gold);font-size:1.7rem}
 nav{background:#05301ff5;border-color:var(--line)}nav a.active{text-shadow:0 0 12px var(--gold);border-bottom:3px solid var(--gold)}
 @media print{body{background:#fff;color:#000}body::before,body::after{display:none}}
+.qris{margin:16px auto;max-width:380px;text-align:center}.qris img{width:100%;border-radius:16px}.qris a,.tpa a{color:var(--gold);font-weight:700}
+.tpa{display:flex;flex-wrap:wrap;gap:16px;align-items:center}.tpa img{width:130px;border-radius:16px}.tpa div{flex:1 1 220px}
+.tombol-edit{position:fixed;right:12px;bottom:92px;z-index:20;box-shadow:0 4px 14px #0009}input[type=color]{height:48px;padding:4px}

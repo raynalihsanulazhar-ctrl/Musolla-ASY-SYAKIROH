@@ -7,11 +7,13 @@ import Kegiatan from './Kegiatan'
 import Admin from './Admin'
 import {ready} from './lib'
 import './style.css'
+import {muat,TombolEdit} from './tampilan'
 import {pasangAzan} from './azan'
 pasangAzan()
+muat()
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pasangAzan()})
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js')
 createRoot(document.getElementById('root')!).render(<BrowserRouter><main>
   {!ready&&<p className="warn">Database belum dihubungkan. Ikuti README.</p>}
   <Routes><Route path="/ibadah" element={<Ibadah/>}/><Route path="/kegiatan" element={<Kegiatan/>}/><Route path="/infaq" element={<Infaq/>}/><Route path="/layanan" element={<Layanan/>}/><Route path="/admin/*" element={<Admin/>}/><Route path="*" element={<Home/>}/></Routes>
-  </main><nav>{([['/',House,'Beranda'],['/ibadah',BookOpen,'Ibadah'],['/kegiatan',Calendar,'Kegiatan'],['/infaq',HeartHandshake,'Infaq'],['/layanan',ClipboardList,'Layanan'],['/admin',UserRound,'Pengurus']] as const).map(([to,I,t])=><NavLink key={to} to={to} end={to==='/'}><I size={22}/>{t}</NavLink>)}</nav></BrowserRouter>)
+  </main><nav>{([['/',House,'Beranda'],['/ibadah',BookOpen,'Ibadah'],['/kegiatan',Calendar,'Kegiatan'],['/infaq',HeartHandshake,'Infaq'],['/layanan',ClipboardList,'Layanan'],['/admin',UserRound,'Pengurus']] as const).map(([to,I,t])=><NavLink key={to} to={to} end={to==='/'}><I size={22}/>{t}</NavLink>)}</nav><TombolEdit/></BrowserRouter>)

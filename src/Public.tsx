@@ -15,6 +15,8 @@ export const times=(day:Date,s?:any)=>{
     const t=new PrayerTimes(new Coordinates(s?.latitude??-6.2383,s?.longitude??106.9756),new Date(y,m-1,d),p)
     return [['Imsak',new Date(+t.fajr-600000)],['Subuh',t.fajr],['Terbit',t.sunrise],['Zuhur',t.dhuhr],['Asar',t.asr],['Magrib',t.maghrib],['Isya',t.isha]] as [string,Date][]
   }
+export const InfoTpa=()=><section className="tpa-bagian"><h2>TPA Al Hayat</h2><article className="tpa"><img src="/tpa.jpg" alt="Logo TPA Al Hayat VIPT"/>
+  <div><h3>Taman Pendidikan Al-Qur’an Al Hayat VIPT</h3><p>Tempat anak-anak belajar Al-Qur’an. Untuk pendaftaran dan jadwal, hubungi pengurus lewat menu Layanan.</p><Link to="/layanan">Tanya soal TPA</Link></div></article></section>
 export function Home(){
   const [now,setNow]=useState(new Date())
   const s=useRows('mosque_settings','id').rows[0]
@@ -46,7 +48,8 @@ export function Home(){
       <Link to="/layanan"><ClipboardList/><b>Layanan</b><span>Ajukan permohonan jamaah</span></Link>
       <Link to="/ibadah"><BookOpen/><b>Al-Qur’an dan doa</b><span>Baca, dzikir, arah kiblat</span></Link>
     </div>
-    <section>
+    <InfoTpa/>
+    <section className="pengumuman">
       <h2>Pengumuman</h2>
       {news.length?news.map(a=><article key={a.id}><h3>{a.title}</h3><p>{a.body}</p></article>):<p>Belum ada pengumuman.</p>}
     </section>
@@ -67,9 +70,10 @@ export function Infaq(){
     form.reset();setMsg('Konfirmasi terkirim. Menunggu verifikasi pengurus.')
   }
   return <><h2>Infaq dan sedekah</h2>
-    <p>{s?.bank_account||'Rekening resmi belum diisi pengurus.'}</p>
-    {s?.qris_url&&<img src={s.qris_url} alt="QRIS mushola"/>}
-    <p>Transfer dahulu, lalu kirim bukti. Pembayaran diperiksa manual oleh pengurus.</p>
+    <p>{s?.bank_account||'Sedekah bisa dikirim lewat QRIS di bawah ini.'}</p>
+    <figure className="qris"><img src={s?.qris_url||'/qris.jpg'} alt="QRIS Musholla Asy-Syakiroh"/>
+      <figcaption>Pindai dengan aplikasi bank atau dompet digital. Pastikan nama penerima MUSHOLLA ASY - SYAKIROH.<br/><a href={s?.qris_url||'/qris.jpg'} download="qris-asy-syakiroh.jpg">Simpan gambar QRIS</a></figcaption></figure>
+    <p>Bayar dahulu, lalu kirim bukti. Pembayaran diperiksa manual oleh pengurus.</p>
     <form onSubmit={kirim}>
       <select name="fund">{['operasional','pembangunan','jumat','wakaf','zakat','sosial'].map(x=><option key={x}>{x}</option>)}</select>
       <input name="amount" type="number" min="1000" placeholder="Nominal (Rp)" required/>

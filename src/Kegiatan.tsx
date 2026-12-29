@@ -1,5 +1,6 @@
 import {useState,FormEvent} from 'react'
 import {db,useRows} from './lib'
+import {InfoTpa} from './Public'
 const KAT=['Agenda','Kajian rutin','Pengajian','Ramadan','Tarawih','Tadarus','Jumat Berkah','Sosial','Hari besar','Imam dan muazin']
 export default function Kegiatan({admin}:{admin?:boolean}){
   const {rows,err,reload}=useRows('events','date')
@@ -25,6 +26,7 @@ export default function Kegiatan({admin}:{admin?:boolean}){
   const input=(n:string,p:string,type='text',req=false)=><input name={n} type={type} placeholder={p} aria-label={p} defaultValue={edit?.[n]??''} required={req}/>
   const list=rows.filter(r=>!f||r.category===f)
   return <><h2>Kegiatan</h2>
+    {!admin&&<InfoTpa/>}
     {admin&&<form onSubmit={save} key={edit?.id??'new'}>{input('title','Nama kegiatan','text',true)}
       <select name="category" defaultValue={edit?.category}>{KAT.map(k=><option key={k}>{k}</option>)}</select>
       {input('date','Tanggal','date',true)}{input('time','Waktu','time')}{input('location','Lokasi')}{input('contact','Narahubung')}
