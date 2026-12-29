@@ -1,4 +1,5 @@
 import {useState,FormEvent} from 'react'
+import {Capacitor} from '@capacitor/core'
 import {db,useRows,rp} from './lib'
 export function unduh(nama:string,isi:string,type='text/csv'){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([isi],{type}));a.download=nama;a.click()
@@ -59,7 +60,29 @@ export function Ringkasan(){
     <ul>{([['Donasi menunggu verifikasi',don],['Permohonan menunggu',req],['Transaksi menunggu persetujuan',tx]] as [string,any[]][]).map(([n,l])=><li key={n}><span>{n}</span><b>{tunggu(l)}</b></li>)}</ul>
   </div>
 }
-export function Pengaturan(){
+// Di aplikasi Android, fungsi server dipanggil lewat alamat website
+const SERVER=Capacitor.isNativePlatform()?'https://musolla-asy-syakiroh.vercel.app':''
+function TambahAdmin({roles,selesai}:{roles:string[],selesai:()=>void}){
+  const [msg,setMsg]=useState(''),[sibuk,setSibuk]=useState(false)
+  async function tambah(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();const form=e.currentTarget,v=Object.fromEntries(new FormData(form))
+    setSibuk(true);setMsg('Membuat akun...')
+    try{
+      const {data}=await db.auth.getSession()
+      const r=await fetch(SERVER+'/api/buat-admin',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+data.session?.access_token},body:JSON.stringify(v)})
+      const x=await r.json()
+      if(!r.ok)setMsg('Gagal: '+x.error)
+      else{setMsg('Akun '+v.email+' dibuat.');form.reset();selesai()}
+    }catch{setMsg('Gagal: server tidak bisa dihubungi.')}
+    setSibuk(false)
+  }
+  return <form onSubmit={tambah}><h3>Tambah admin</h3>
+    <label>Email<input name="email" type="email" required autoComplete="off"/></label>
+    <label>Password (minimal 8 karakter)<input name="password" type="password" minLength={8} required autoComplete="new-password"/></label>
+    <label>Peran<select name="role" defaultValue="admin">{['admin',...roles.filter(r=>r!=='admin'&&r!=='super_admin')].map(r=><option key={r}>{r}</option>)}</select></label>
+    <button disabled={sibuk}>Buat akun</button><p role="status">{msg}</p></form>
+}
+export function Pengaturan({sup}:{sup:boolean}){
   const s=useRows('mosque_settings','id'),u=useRows('profiles'),roles=useRows('roles','name').rows
   const [msg,setMsg]=useState(''),v=s.rows[0]
   async function save(e:FormEvent<HTMLFormElement>){
@@ -90,7 +113,8 @@ export function Pengaturan(){
   return <><h2>Pengaturan</h2><p role="status">{msg}</p>
     {v&&<form onSubmit={save}>{[['bank_account','Rekening resmi'],['latitude','Latitude'],['longitude','Longitude'],['fajr_angle','Sudut Subuh'],['isha_angle','Sudut Isya'],['ihtiyat','Ihtiyat (menit)'],['iqamah_menit','Jeda iqamah (menit)']].map(([k,l])=><label key={k}>{l}<input name={k} defaultValue={v[k]??''}/></label>)}
       <label>Gambar QRIS<input name="qris" type="file" accept="image/jpeg,image/png"/></label><button>Simpan pengaturan</button></form>}
-    <h2>Pengguna</h2><p>Akun baru dibuat di Supabase (Authentication, Add user), lalu role diatur di sini.</p>
+    <h2>Pengguna</h2>
+    {sup&&<TambahAdmin roles={roles.map(r=>r.name)} selesai={u.reload}/>}
     {u.rows.map(p=><article key={p.id}><b>{p.email}</b><select value={p.role??''} onChange={e=>ubah(p.id,{role:e.target.value||null})}><option value="">Tanpa akses</option>{roles.map(r=><option key={r.name}>{r.name}</option>)}</select> <button onClick={()=>ubah(p.id,{active:!p.active})}>{p.active?'Nonaktifkan':'Aktifkan'}</button></article>)}
     <h2>Backup</h2><p>Berisi data pribadi, simpan di tempat aman. Maksimal 1000 baris per tabel.</p><button onClick={backup}>Unduh backup</button></>
 }
