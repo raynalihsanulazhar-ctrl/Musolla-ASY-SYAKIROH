@@ -28,7 +28,7 @@ export function Home(){
       {now.toLocaleDateString('id-ID-u-ca-islamic-umalqura',{dateStyle:'long',timeZone:'Asia/Jakarta'})}</p>
       <strong>{next[0]} {jam(next[1])}, {sisa} lagi</strong>
     </header>
-    <h2>Jadwal salat hari ini</h2>
+    <h2>Jadwal salat hari ini</h2><p>Iqamah {s?.iqamah_menit??10} menit setelah azan.</p>
     <ul>{today.map(([n,t])=><li key={n} className={n===next[0]?'on':''}><span>{n}</span><b>{jam(t)}</b></li>)}</ul>
     <h2>Pengumuman</h2>
     {news.length?news.map(a=><article key={a.id}><h3>{a.title}</h3><p>{a.body}</p></article>):<p>Belum ada pengumuman.</p>}
@@ -50,6 +50,7 @@ export function Infaq(){
   }
   return <><h2>Infaq dan sedekah</h2>
     <p>{s?.bank_account||'Rekening resmi belum diisi pengurus.'}</p>
+    {s?.qris_url&&<img src={s.qris_url} alt="QRIS mushola"/>}
     <p>Transfer dahulu, lalu kirim bukti. Pembayaran diperiksa manual oleh pengurus.</p>
     <form onSubmit={kirim}>
       <select name="fund">{['operasional','pembangunan','jumat','wakaf','zakat','sosial'].map(x=><option key={x}>{x}</option>)}</select>

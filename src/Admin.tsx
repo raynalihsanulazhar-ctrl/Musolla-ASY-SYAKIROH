@@ -1,9 +1,10 @@
 import {useEffect,useState,FormEvent} from 'react'
 import Kegiatan from './Kegiatan'
+import {Tpa,Inventaris,Ringkasan,Pengaturan} from './Modul'
 import {db,rp,useRows} from './lib'
 
 export default function Admin(){
-  const [user,setUser]=useState<boolean|null>(null),[err,setErr]=useState(''),[tab,setTab]=useState('Keuangan')
+  const [user,setUser]=useState<boolean|null>(null),[err,setErr]=useState(''),[tab,setTab]=useState('Ringkasan')
   useEffect(()=>{db.auth.getSession().then(r=>setUser(!!r.data.session))
     const {data}=db.auth.onAuthStateChange((_,s)=>setUser(!!s));return()=>data.subscription.unsubscribe()},[])
   async function login(e:FormEvent<HTMLFormElement>){
@@ -13,8 +14,8 @@ export default function Admin(){
   }
   if(user===null)return <p>Memuat...</p>
   if(!user)return <form onSubmit={login}><h2>Masuk pengurus</h2><input name="e" type="email" placeholder="Email" required/><input name="p" type="password" placeholder="Password" required/><button>Masuk</button><p>{err}</p></form>
-  return <><div className="tabs">{['Keuangan','Donasi','Pengumuman','Kegiatan','Layanan'].map(t=><button key={t} className={t===tab?'on':''} onClick={()=>setTab(t)}>{t}</button>)}<button onClick={()=>db.auth.signOut()}>Keluar</button></div>
-    {tab==='Keuangan'?<Keuangan/>:tab==='Donasi'?<Donasi/>:tab==='Pengumuman'?<Pengumuman/>:tab==='Kegiatan'?<Kegiatan admin/>:<Tiket/>}</>
+  return <><div className="tabs">{['Ringkasan','TPA','Inventaris','Pengaturan','Keuangan','Donasi','Pengumuman','Kegiatan','Layanan'].map(t=><button key={t} className={t===tab?'on':''} onClick={()=>setTab(t)}>{t}</button>)}<button onClick={()=>db.auth.signOut()}>Keluar</button></div>
+    {tab==='Ringkasan'?<Ringkasan/>:tab==='TPA'?<Tpa/>:tab==='Inventaris'?<Inventaris/>:tab==='Pengaturan'?<Pengaturan/>:tab==='Keuangan'?<Keuangan/>:tab==='Donasi'?<Donasi/>:tab==='Pengumuman'?<Pengumuman/>:tab==='Kegiatan'?<Kegiatan admin/>:<Tiket/>}</>
 }
 async function run(q:PromiseLike<{error:any,data?:any}>,reload:()=>void){
   const r=await q;if(r.error)alert('Gagal: '+r.error.message);else if(Array.isArray(r.data)&&!r.data.length)alert('Anda tidak memiliki izin.');reload()
