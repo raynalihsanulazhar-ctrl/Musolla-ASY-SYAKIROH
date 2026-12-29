@@ -1,3 +1,5 @@
+import {Link} from 'react-router-dom'
+import {HeartHandshake,Calendar,ClipboardList,BookOpen} from 'lucide-react'
 import {useEffect,useState,FormEvent} from 'react'
 import {Coordinates,CalculationParameters,PrayerTimes} from 'adhan'
 import {db,ready,useRows} from './lib'
@@ -19,20 +21,32 @@ export function Home(){
   const today=times(now,s), salat=(x:[string,Date])=>!['Imsak','Terbit'].includes(x[0])
   const next=[...today,...times(new Date(+now+86400000),s)].filter(salat).find(x=>x[1]>now)!
   const sisa=new Date(+next[1]-+now).toISOString().slice(11,19)
-  return <>
+  return <div className="beranda">
     <header className="hero">
-      <p>Assalamualaikum</p><h1><img className="logo" src="/logo.png" alt="Musholla Asy-Syakiroh, Villa Indah Pulo Timaha"/></h1>
-      <p>RT 10/11 RW 021, Bekasi</p>
-      <div className="clock">{now.toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta'})} WIB</div>
-      <p>{now.toLocaleDateString('id-ID',{dateStyle:'full',timeZone:'Asia/Jakarta'})}<br/>
-      {now.toLocaleDateString('id-ID-u-ca-islamic-umalqura',{dateStyle:'long',timeZone:'Asia/Jakarta'})}</p>
-      <strong>{next[0]} {jam(next[1])}, {sisa} lagi</strong>
+      <h1><img className="logo" src="/logo.png" alt="Musholla Asy-Syakiroh, Villa Indah Pulo Timaha"/></h1>
+      <p className="alamat">RT 10/11 RW 021, Bekasi</p>
+      <div className="waktu">
+        <div><div className="clock">{now.toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta'})}</div>
+          <p>{now.toLocaleDateString('id-ID',{dateStyle:'full',timeZone:'Asia/Jakarta'})}<br/>{now.toLocaleDateString('id-ID-u-ca-islamic-umalqura',{dateStyle:'long',timeZone:'Asia/Jakarta'})}</p></div>
+        <div className="berikut"><span>Menuju {next[0]}, {jam(next[1])}</span><strong>{sisa}</strong></div>
+      </div>
     </header>
-    <h2>Jadwal salat hari ini</h2><p>Iqamah {s?.iqamah_menit??10} menit setelah azan.</p>
-    <ul>{today.map(([n,t])=><li key={n} className={n===next[0]?'on':''}><span>{n}</span><b>{jam(t)}</b></li>)}</ul>
-    <h2>Pengumuman</h2>
-    {news.length?news.map(a=><article key={a.id}><h3>{a.title}</h3><p>{a.body}</p></article>):<p>Belum ada pengumuman.</p>}
-  </>
+    <section className="jadwal">
+      <h2>Jadwal salat hari ini</h2>
+      <ol>{today.map(([n,t])=><li key={n} className={n===next[0]&&t>now?'on':''}><span>{n}</span><b>{jam(t)}</b></li>)}</ol>
+      <p>Iqamah {s?.iqamah_menit??10} menit setelah azan.</p>
+    </section>
+    <div className="pintas">
+      <Link to="/infaq"><HeartHandshake/><b>Infaq</b><span>Kirim sedekah dan bukti transfer</span></Link>
+      <Link to="/kegiatan"><Calendar/><b>Kegiatan</b><span>Kajian dan agenda musholla</span></Link>
+      <Link to="/layanan"><ClipboardList/><b>Layanan</b><span>Ajukan permohonan jamaah</span></Link>
+      <Link to="/ibadah"><BookOpen/><b>Al-Qur’an dan doa</b><span>Baca, dzikir, arah kiblat</span></Link>
+    </div>
+    <section>
+      <h2>Pengumuman</h2>
+      {news.length?news.map(a=><article key={a.id}><h3>{a.title}</h3><p>{a.body}</p></article>):<p>Belum ada pengumuman.</p>}
+    </section>
+  </div>
 }
 
 export function Infaq(){
