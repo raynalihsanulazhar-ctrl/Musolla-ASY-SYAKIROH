@@ -54,6 +54,7 @@ export function Home(){
       <h2>Pengumuman</h2>
       {news.length?news.map(a=><article key={a.id}><h3>{a.title}</h3><p>{a.body}</p></article>):<p>Belum ada pengumuman.</p>}
     </section>
+    <p className="kredit" data-noedit>Created by Team Media Villa Indah Pulo Timaha</p>
   </div>
 }
 

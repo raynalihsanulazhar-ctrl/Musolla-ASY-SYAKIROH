@@ -109,3 +109,22 @@ article>label,article>label textarea{width:100%}article>label{margin-bottom:10px
 @keyframes denyut{0%{box-shadow:0 6px 18px #000a,0 0 0 0 #f2c95c99}70%,100%{box-shadow:0 6px 18px #000a,0 0 0 14px #f2c95c00}}
 @media(prefers-reduced-motion:reduce){.apung svg{animation:none}}
 @media print{.apung{display:none}}
+
+/* Kredit pembuat, sengaja kecil dan samar */
+.kredit{position:fixed;right:10px;bottom:calc(62px + env(safe-area-inset-bottom));margin:0;font-size:.58rem;line-height:1.4;color:var(--soft);opacity:.35;pointer-events:none}
+@media(min-width:760px){.kredit{right:calc(50% - min(320px,46%) + 30px);bottom:80px}}
+@media print{.kredit{display:none}}
+
+/* Bumper pembuka dan animasi loading */
+.splash{position:fixed;inset:0;z-index:100;background:#03200f;transition:opacity .5s}
+.splash video{width:100%;height:100%;object-fit:contain}
+@media(max-aspect-ratio:3/4){.splash video{object-fit:cover}}
+.splash.pudar{opacity:0;pointer-events:none}
+.lewati{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));padding:6px 16px;border-radius:99px;font-size:.8rem;background:#0008;border-color:#fff4}
+.memuat{position:absolute;left:0;right:0;bottom:calc(7% + env(safe-area-inset-bottom));display:grid;justify-items:center;gap:10px;color:#f2c95c;font-size:.85rem;font-weight:700;text-shadow:0 1px 6px #000}
+.putar{width:38px;height:38px;border-radius:50%;border:3px solid #f2c95c40;border-top-color:#f2c95c;animation:putar .8s linear infinite}
+.rel{width:min(220px,60vw);height:5px;border-radius:99px;background:#0009;overflow:hidden}
+.rel i{display:block;height:100%;background:linear-gradient(90deg,#e5ad32,#ffe29a);animation:isi 1.8s ease-in-out forwards}
+@keyframes putar{to{transform:rotate(360deg)}}
+@keyframes isi{from{width:0}to{width:100%}}
+@media print{.splash{display:none}}
