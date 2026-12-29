@@ -1,4 +1,4 @@
-import {lokasi,zona,label,ganti} from './lokasi'
+import {lokasi,zona,label,izinkan} from './lokasi'
 import {Link} from 'react-router-dom'
 import {HeartHandshake,Calendar,ClipboardList,BookOpen,Wallet,Sunrise,Sunset,Sun,Moon,Landmark} from 'lucide-react'
 import {useEffect,useState,FormEvent} from 'react'
@@ -39,9 +39,9 @@ export function Home(){
     </header>
     <section className="jadwal">
       <h2>Jadwal salat hari ini</h2>
-      <p>{lokasi()?'Mengikuti lokasi Anda.':'Mengikuti lokasi musholla.'} <button onClick={ganti}>{lokasi()?'Pakai lokasi musholla':'Ikuti lokasi saya'}</button></p>
+      <p>{lokasi()?'Mengikuti lokasi Anda.':<>Memakai lokasi musholla. <button onClick={izinkan}>Izinkan lokasi</button></>}</p>
       <ol>{today.map(([n,t])=><li key={n} className={n===next[0]&&t>now?'on':''}><span>{(()=>{const I=n===next[0]&&t>now?Landmark:n==='Isya'?Moon:n==='Zuhur'||n==='Terbit'?Sun:n==='Magrib'?Sunset:Sunrise;return <I size={22}/>})()}{n}</span><b>{jam(t)}</b></li>)}</ol>
-      <p>Iqamah {s?.iqamah_menit??10} menit setelah azan. Data cuaca: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" style={{color:'inherit'}}>Open-Meteo</a>.</p>
+      <p>Iqamah {s?.iqamah_menit??10} menit setelah azan. Sumber cuaca: BMKG (Badan Meteorologi, Klimatologi, dan Geofisika), dengan cadangan Open-Meteo.</p>
     </section>
     <div className="pintas">
       <Link to="/tanya"><HeartHandshake/><b>Tanya Islam</b><span>Tanya jawab agama dengan AI</span></Link>

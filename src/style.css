@@ -196,7 +196,7 @@ button.hapus{background:#a9322b;border-color:#ffffff33}
 .hujan-turun{position:absolute;inset:0 0 -130px;overflow:hidden;pointer-events:none}
 .hujan-turun i{position:absolute;top:-16px;width:1.5px;height:13px;background:linear-gradient(#cfe6ff00,#cfe6ffcc);rotate:12deg;animation:jatuh .9s linear infinite}
 .kilat{position:absolute;inset:0 0 -150px;background:#fff;opacity:0;animation:kilat 6s infinite}
-.info-cuaca{position:absolute;left:50%;bottom:6px;translate:-50% 0;white-space:nowrap;font-size:.75rem;font-weight:700;padding:1px 12px;border-radius:99px;background:#0006}
+.info-cuaca{position:absolute;left:50%;bottom:6px;translate:-50% 0;width:96%;text-align:center;font-size:.75rem;font-weight:700;padding:1px 12px;border-radius:99px;background:#0006}
 .berikut>span,.berikut>strong{position:relative}
 .siluet{fill:#063a25}
 @keyframes sinar{50%{box-shadow:0 0 22px 9px #ffd23f66}}

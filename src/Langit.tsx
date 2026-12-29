@@ -1,7 +1,7 @@
 // Langit di kotak hitung mundur: posisi matahari/bulan mengikuti jadwal, warna mengikuti waktu dan cuaca
 import {useEffect,useState} from 'react'
 
-type Cuaca={kode:number,suhu:number,jam:number}
+type Cuaca={kode:number,suhu:number,terasa?:number,teks?:string,desa?:string,jam:number}
 const MENIT=60000,HARI=86400000
 
 // Model cuaca sering melaporkan gerimis tipis padahal langit terang. Hujan hanya ditampilkan
@@ -17,17 +17,28 @@ const jenisCuaca=(k:number):[string,string]=>
 function useCuaca(lat:number,lng:number){
   const [c,set]=useState<Cuaca|null>(null)
   useEffect(()=>{
-    const kunci='cuaca2:'+lat.toFixed(2)+','+lng.toFixed(2)
+    const kunci='cuaca3:'+lat.toFixed(2)+','+lng.toFixed(2)
     let aktif=true;set(null)
     async function ambil(){
       try{
         const lama:Cuaca|null=JSON.parse(localStorage.getItem(kunci)||'null')
         if(lama&&Date.now()-lama.jam<3600000)set(lama)
       }catch{}
+      // Utamakan BMKG. Kalau gagal atau di luar Indonesia, pakai Open-Meteo.
       try{
-        const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lng.toFixed(3)}&current=temperature_2m,weather_code,precipitation,cloud_cover`)
+        const r=await fetch(`/api/cuaca?lat=${lat.toFixed(4)}&lng=${lng.toFixed(4)}`)
+        if(!r.ok)throw 0
+        const x=await r.json(),s=String(x.cuaca).toLowerCase()
+        const kode=s.includes('petir')?95:s.includes('hujan')?61:/kabut|asap/.test(s)?45:s.includes('tebal')?3:s==='berawan'?2:s.includes('berawan')?1:0
+        const baru={kode,suhu:Math.round(x.suhu),teks:x.cuaca,desa:x.desa,jam:Date.now()}
+        if(!aktif)return
+        set(baru);try{localStorage.setItem(kunci,JSON.stringify(baru))}catch{}
+        return
+      }catch{}
+      try{
+        const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lng.toFixed(3)}&current=temperature_2m,apparent_temperature,weather_code,precipitation,cloud_cover`)
         const x=(await r.json()).current
-        const baru={kode:kodeNyata(x.weather_code,x.precipitation??0,x.cloud_cover??0),suhu:Math.round(x.temperature_2m),jam:Date.now()}
+        const baru={kode:kodeNyata(x.weather_code,x.precipitation??0,x.cloud_cover??0),suhu:Math.round(x.temperature_2m),terasa:Math.round(x.apparent_temperature),jam:Date.now()}
         if(!aktif||!Number.isFinite(baru.kode))return
         set(baru);try{localStorage.setItem(kunci,JSON.stringify(baru))}catch{}
       }catch{}
@@ -55,6 +66,6 @@ export default function Langit({now,jadwal,lat,lng}:{now:Date,jadwal:[string,Dat
     {Array.from({length:awan},(_,i)=><b className="awan" key={i} style={{top:8+(i*23)%55+'%',animationDelay:-i*9+'s',animationDuration:34+(i%3)*12+'s',scale:String(.7+(i%3)*.25)}}/>)}
     {(jenis==='hujan'||jenis==='badai')&&<div className="hujan-turun">{Array.from({length:36},(_,i)=><i key={i} style={{left:(i*37)%101+'%',animationDelay:-(i%9)*.13+'s'}}/>)}</div>}
     {jenis==='badai'&&<div className="kilat"/>}
-    {cuaca&&<span className="info-cuaca">{nama} · {cuaca.suhu}°C</span>}
+    {cuaca&&<span className="info-cuaca">{cuaca.teks||nama} · {cuaca.suhu}°C{Number.isFinite(cuaca.terasa)&&`, terasa ${cuaca.terasa}°`}{cuaca.desa?` · ${cuaca.desa} (BMKG)`:' (Open-Meteo)'}</span>}
   </div>
 }

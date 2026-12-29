@@ -1,3 +1,4 @@
+import {lokasi} from './lokasi'
 import {BookOpen,Star,HandHeart,Sunrise,Sunset,Compass,Calendar,Clock} from 'lucide-react'
 import {useEffect,useState} from 'react'
 import {Coordinates,Qibla} from 'adhan'
@@ -50,7 +51,8 @@ const Doa=()=><>{DOA.map(d=><article key={d[0]}><h3>{d[0]}</h3><p className="ara
 function Kiblat(){
   const s=useRows('mosque_settings','id').rows[0]
   const [pos,setPos]=useState<number[]|null>(null),[head,setHead]=useState<number|null>(null),[msg,setMsg]=useState('')
-  const [lat,lng]=pos??[s?.latitude??-6.2383,s?.longitude??106.9756]
+  const hp=lokasi()
+  const [lat,lng]=pos??[hp?.lat??s?.latitude??-6.2383,hp?.lng??s?.longitude??106.9756]
   const arah=Qibla(new Coordinates(lat,lng))
   const [dengar]=useState(()=>(e:any)=>{const h=e.webkitCompassHeading??(e.absolute&&e.alpha!=null?360-e.alpha:null);if(h!=null)setHead((h+(screen.orientation?.angle??0))%360)})
   useEffect(()=>()=>{removeEventListener('deviceorientationabsolute',dengar);removeEventListener('deviceorientation',dengar)},[])
