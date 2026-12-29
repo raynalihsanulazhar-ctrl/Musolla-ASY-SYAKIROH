@@ -1,0 +1,4 @@
+{"name":"asy-syakiroh-digital","version":"0.1.0","private":true,"type":"module",
+"scripts":{"dev":"vite","build":"tsc --noEmit && vite build"},
+"dependencies":{"@supabase/supabase-js":"^2","adhan":"^4","react":"^18","react-dom":"^18","react-router-dom":"^6","lucide-react":"^0.383.0","@capacitor/core":"^7","@capacitor/android":"^7"},
+"devDependencies":{"@capacitor/cli":"^7","@types/react":"^18","@types/react-dom":"^18","@vitejs/plugin-react":"^4","typescript":"^5","vite":"^6"}}

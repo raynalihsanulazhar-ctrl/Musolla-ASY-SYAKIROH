@@ -1,0 +1,64 @@
+import {useEffect,useState,FormEvent} from 'react'
+import {db,rp,useRows} from './lib'
+
+export default function Admin(){
+  const [user,setUser]=useState<boolean|null>(null),[err,setErr]=useState(''),[tab,setTab]=useState('Keuangan')
+  useEffect(()=>{db.auth.getSession().then(r=>setUser(!!r.data.session))
+    const {data}=db.auth.onAuthStateChange((_,s)=>setUser(!!s));return()=>data.subscription.unsubscribe()},[])
+  async function login(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();const f=new FormData(e.currentTarget)
+    const r=await db.auth.signInWithPassword({email:String(f.get('e')),password:String(f.get('p'))})
+    setErr(r.error?'Email atau password salah.':'')
+  }
+  if(user===null)return <p>Memuat...</p>
+  if(!user)return <form onSubmit={login}><h2>Masuk pengurus</h2><input name="e" type="email" placeholder="Email" required/><input name="p" type="password" placeholder="Password" required/><button>Masuk</button><p>{err}</p></form>
+  return <><div className="tabs">{['Keuangan','Donasi','Pengumuman','Layanan'].map(t=><button key={t} className={t===tab?'on':''} onClick={()=>setTab(t)}>{t}</button>)}<button onClick={()=>db.auth.signOut()}>Keluar</button></div>
+    {tab==='Keuangan'?<Keuangan/>:tab==='Donasi'?<Donasi/>:tab==='Pengumuman'?<Pengumuman/>:<Tiket/>}</>
+}
+async function run(q:PromiseLike<{error:any,data?:any}>,reload:()=>void){
+  const r=await q;if(r.error)alert('Gagal: '+r.error.message);else if(Array.isArray(r.data)&&!r.data.length)alert('Anda tidak memiliki izin.');reload()
+}
+function Keuangan(){
+  const {rows,err,reload}=useRows('financial_transactions')
+  const valid=rows.filter(r=>r.status==='disetujui')
+  const saldo=(l:any[])=>l.reduce((s,r)=>s+(r.direction==='masuk'?1:-1)*r.amount,0)
+  function add(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();const form=e.currentTarget
+    run(db.from('financial_transactions').insert(Object.fromEntries(new FormData(form))).select(),()=>{form.reset();reload()})
+  }
+  const set=(id:string,status:string)=>confirm('Ubah status menjadi '+status+'?')&&run(db.from('financial_transactions').update({status}).eq('id',id).select(),reload)
+  function csv(){
+    const safe=(v:any)=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"'
+    const text=[['Tanggal','Dana','Jenis','Keterangan','Nominal','Status'],...rows.map(r=>[r.date,r.fund,r.direction,r.description,r.amount,r.status])].map(l=>l.map(safe).join(',')).join('\n')
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download='kas.csv';a.click()
+  }
+  return <><h2>Saldo {rp(saldo(valid))}</h2><p>{err}</p>
+    <ul>{[...new Set(valid.map(r=>r.fund))].map(f=><li key={f}><span>Dana {f}</span><b>{rp(saldo(valid.filter(r=>r.fund===f)))}</b></li>)}</ul>
+    <form onSubmit={add}><select name="direction"><option>masuk</option><option>keluar</option></select>
+      <select name="fund">{['operasional','pembangunan','jumat','wakaf','zakat','sosial'].map(x=><option key={x}>{x}</option>)}</select>
+      <input name="amount" type="number" min="1" placeholder="Nominal" required/><input name="description" placeholder="Keterangan" required/><button>Simpan transaksi</button></form>
+    <button onClick={csv}>Unduh CSV</button> <button onClick={()=>print()}>Cetak</button>
+    {rows.map(r=><article key={r.id}><h3>{r.direction} {rp(r.amount)}</h3><p>{r.date}, {r.fund}, {r.description} ({r.status})</p>
+      {r.status==='menunggu'&&<button onClick={()=>set(r.id,'disetujui')}>Setujui</button>} {r.status!=='dibatalkan'&&<button onClick={()=>set(r.id,'dibatalkan')}>Batalkan</button>}</article>)}</>
+}
+function Donasi(){
+  const {rows,err,reload}=useRows('donations')
+  const set=(id:string,status:string)=>confirm(status+' donasi ini?')&&run(db.from('donations').update({status}).eq('id',id).select(),reload)
+  async function lihat(p:string){const r=await db.storage.from('proofs').createSignedUrl(p,60);r.data?location.assign(r.data.signedUrl):alert('Bukti tidak dapat dibuka.')}
+  return <><h2>Donasi</h2><p>{err||(!rows.length&&'Belum ada donasi.')}</p>{rows.map(r=><article key={r.id}><h3>{rp(r.amount)} untuk {r.fund}</h3><p>{r.donor_name||'Hamba Allah'} ({r.status})</p>
+    <button onClick={()=>lihat(r.proof_path)}>Lihat bukti</button> {r.status==='menunggu'&&<><button onClick={()=>set(r.id,'terverifikasi')}>Verifikasi</button> <button onClick={()=>set(r.id,'ditolak')}>Tolak</button></>}</article>)}</>
+}
+function Pengumuman(){
+  const {rows,reload}=useRows('announcements'),[edit,setEdit]=useState<any>(null)
+  function save(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();const form=e.currentTarget,v=Object.fromEntries(new FormData(form)),t=db.from('announcements')
+    run((edit?t.update(v).eq('id',edit.id):t.insert(v)).select(),()=>{setEdit(null);form.reset();reload()})
+  }
+  return <><form onSubmit={save} key={edit?.id??'new'}><input name="title" defaultValue={edit?.title} placeholder="Judul" required/><textarea name="body" defaultValue={edit?.body} placeholder="Isi" required/><button>{edit?'Simpan perubahan':'Terbitkan'}</button></form>
+    {rows.map(r=><article key={r.id}><h3>{r.title}</h3><button onClick={()=>setEdit(r)}>Edit</button> <button onClick={()=>confirm('Hapus?')&&run(db.from('announcements').delete().eq('id',r.id).select(),reload)}>Hapus</button></article>)}</>
+}
+function Tiket(){
+  const {rows,err,reload}=useRows('service_requests')
+  return <><h2>Permohonan layanan</h2><p>{err||(!rows.length&&'Belum ada permohonan.')}</p>{rows.map(r=><article key={r.id}><h3>{r.ticket}, {r.kind}</h3><p>{r.name} ({r.phone}): {r.detail}</p>
+    <select value={r.status} onChange={e=>run(db.from('service_requests').update({status:e.target.value}).eq('id',r.id).select(),reload)}>{['menunggu','diproses','selesai','ditolak'].map(x=><option key={x}>{x}</option>)}</select></article>)}</>
+}
