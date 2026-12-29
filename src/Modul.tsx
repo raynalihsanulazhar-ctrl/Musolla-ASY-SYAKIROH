@@ -50,9 +50,14 @@ export function Ringkasan(){
   const ok=tx.filter(r=>r.status==='disetujui'),kini=ok.filter(r=>r.date.startsWith(bulan))
   const sum=(l:any[],d:string)=>l.filter(r=>r.direction===d).reduce((s,r)=>s+r.amount,0)
   const masuk=sum(kini,'masuk'),keluar=sum(kini,'keluar'),max=Math.max(masuk,keluar,1)
-  return <><h2>Saldo {rp(sum(ok,'masuk')-sum(ok,'keluar'))}</h2><input type="month" value={bulan} onChange={e=>set(e.target.value)}/>
-    {([['Pemasukan',masuk],['Pengeluaran',keluar]] as const).map(([n,v])=><div key={n}><p>{n}: {rp(v)}</p><div className="bar" style={{width:v/max*100+'%'}}/></div>)}
-    <ul>{[['Donasi menunggu verifikasi',don],['Permohonan menunggu',req],['Transaksi menunggu persetujuan',tx]].map(([n,l]:any)=><li key={n}><span>{n}</span><b>{l.filter((r:any)=>r.status==='menunggu').length}</b></li>)}</ul></>
+  const tunggu=(l:any[])=>l.filter(r=>r.status==='menunggu').length
+  return <div className="ringkasan">
+    <section className="saldo"><p>Saldo kas</p><strong>{rp(sum(ok,'masuk')-sum(ok,'keluar'))}</strong></section>
+    <label className="bulan">Arus kas bulan<input type="month" value={bulan} onChange={e=>set(e.target.value)}/></label>
+    <div className="arus">{([['Pemasukan',masuk],['Pengeluaran',keluar]] as const).map(([n,v])=><section key={n}><p>{n}</p><b>{rp(v)}</b><div className="jalur"><div className="bar" style={{width:v/max*100+'%'}}/></div></section>)}</div>
+    <h2>Perlu ditindaklanjuti</h2>
+    <ul>{([['Donasi menunggu verifikasi',don],['Permohonan menunggu',req],['Transaksi menunggu persetujuan',tx]] as [string,any[]][]).map(([n,l])=><li key={n}><span>{n}</span><b>{tunggu(l)}</b></li>)}</ul>
+  </div>
 }
 export function Pengaturan(){
   const s=useRows('mosque_settings','id'),u=useRows('profiles'),roles=useRows('roles','name').rows
