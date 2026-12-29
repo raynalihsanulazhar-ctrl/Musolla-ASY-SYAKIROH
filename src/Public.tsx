@@ -1,14 +1,9 @@
 import {useEffect,useState,FormEvent} from 'react'
 import {Coordinates,CalculationParameters,PrayerTimes} from 'adhan'
 import {db,ready,useRows} from './lib'
-const jam=(d:Date)=>d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})
+export const jam=(d:Date)=>d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})
 
-export function Home(){
-  const [now,setNow]=useState(new Date())
-  const s=useRows('mosque_settings','id').rows[0]
-  const news=useRows('announcements','publish_at').rows
-  useEffect(()=>{const t=setInterval(()=>setNow(new Date()),1000);return()=>clearInterval(t)},[])
-  const times=(day:Date)=>{
+export const times=(day:Date,s?:any)=>{
     const [y,m,d]=day.toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'}).split('-').map(Number)
     const p=new CalculationParameters('Other',s?.fajr_angle??20,s?.isha_angle??18)
     const o=s?.ihtiyat??2
@@ -16,8 +11,13 @@ export function Home(){
     const t=new PrayerTimes(new Coordinates(s?.latitude??-6.2383,s?.longitude??106.9756),new Date(y,m-1,d),p)
     return [['Imsak',new Date(+t.fajr-600000)],['Subuh',t.fajr],['Terbit',t.sunrise],['Zuhur',t.dhuhr],['Asar',t.asr],['Magrib',t.maghrib],['Isya',t.isha]] as [string,Date][]
   }
-  const today=times(now), salat=(x:[string,Date])=>!['Imsak','Terbit'].includes(x[0])
-  const next=[...today,...times(new Date(+now+86400000))].filter(salat).find(x=>x[1]>now)!
+export function Home(){
+  const [now,setNow]=useState(new Date())
+  const s=useRows('mosque_settings','id').rows[0]
+  const news=useRows('announcements','publish_at').rows
+  useEffect(()=>{const t=setInterval(()=>setNow(new Date()),1000);return()=>clearInterval(t)},[])
+  const today=times(now,s), salat=(x:[string,Date])=>!['Imsak','Terbit'].includes(x[0])
+  const next=[...today,...times(new Date(+now+86400000),s)].filter(salat).find(x=>x[1]>now)!
   const sisa=new Date(+next[1]-+now).toISOString().slice(11,19)
   return <>
     <header className="hero">

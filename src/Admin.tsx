@@ -1,4 +1,5 @@
 import {useEffect,useState,FormEvent} from 'react'
+import Kegiatan from './Kegiatan'
 import {db,rp,useRows} from './lib'
 
 export default function Admin(){
@@ -12,8 +13,8 @@ export default function Admin(){
   }
   if(user===null)return <p>Memuat...</p>
   if(!user)return <form onSubmit={login}><h2>Masuk pengurus</h2><input name="e" type="email" placeholder="Email" required/><input name="p" type="password" placeholder="Password" required/><button>Masuk</button><p>{err}</p></form>
-  return <><div className="tabs">{['Keuangan','Donasi','Pengumuman','Layanan'].map(t=><button key={t} className={t===tab?'on':''} onClick={()=>setTab(t)}>{t}</button>)}<button onClick={()=>db.auth.signOut()}>Keluar</button></div>
-    {tab==='Keuangan'?<Keuangan/>:tab==='Donasi'?<Donasi/>:tab==='Pengumuman'?<Pengumuman/>:<Tiket/>}</>
+  return <><div className="tabs">{['Keuangan','Donasi','Pengumuman','Kegiatan','Layanan'].map(t=><button key={t} className={t===tab?'on':''} onClick={()=>setTab(t)}>{t}</button>)}<button onClick={()=>db.auth.signOut()}>Keluar</button></div>
+    {tab==='Keuangan'?<Keuangan/>:tab==='Donasi'?<Donasi/>:tab==='Pengumuman'?<Pengumuman/>:tab==='Kegiatan'?<Kegiatan admin/>:<Tiket/>}</>
 }
 async function run(q:PromiseLike<{error:any,data?:any}>,reload:()=>void){
   const r=await q;if(r.error)alert('Gagal: '+r.error.message);else if(Array.isArray(r.data)&&!r.data.length)alert('Anda tidak memiliki izin.');reload()
