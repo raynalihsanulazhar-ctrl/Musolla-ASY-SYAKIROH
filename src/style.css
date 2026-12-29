@@ -58,3 +58,7 @@ nav{background:#05301ff5;border-color:var(--line)}nav a.active{text-shadow:0 0 1
 .qris{margin:16px auto;max-width:380px;text-align:center}.qris img{width:100%;border-radius:16px}.qris a,.tpa a{color:var(--gold);font-weight:700}
 .tpa{display:flex;flex-wrap:wrap;gap:16px;align-items:center}.tpa img{width:130px;border-radius:16px}.tpa div{flex:1 1 220px}
 .tombol-edit{position:fixed;right:12px;bottom:92px;z-index:20;box-shadow:0 4px 14px #0009}input[type=color]{height:48px;padding:4px}
+.menu-ibadah{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.menu-ibadah button{display:grid;justify-items:center;align-content:start;gap:6px;padding:12px 4px;font-size:.8rem;line-height:1.25;background:var(--card);border:1px solid var(--line);border-radius:16px;color:var(--ink)}
+.menu-ibadah svg{color:var(--gold)}.menu-ibadah .on{background:var(--gold);color:#22190a}.menu-ibadah .on svg{color:#22190a}
+.cari{display:grid;grid-template-columns:1fr auto;gap:8px}.cari input,.cari select{min-width:0}

@@ -1,3 +1,4 @@
+import {BookOpen,Star,HandHeart,Sunrise,Sunset,Compass,Calendar,Clock} from 'lucide-react'
 import {useEffect,useState} from 'react'
 import {Coordinates,Qibla} from 'adhan'
 import {useRows,hijri} from './lib'
@@ -15,17 +16,17 @@ function useApi(path:string){
 }
 const Ayat=({a}:{a:any})=><><p className="arab" dir="rtl" lang="ar">{a.teksArab}</p><p><i>{a.teksLatin}</i></p><p>{a.teksIndonesia}</p></>
 
-function Quran(){
-  const [pos,setPos]=useState(''),[q,setQ]=useState(''),[mark,setMark]=useState(baca('bookmark'))
+function Quran({awal=''}:{awal?:string}){
+  const [pos,setPos]=useState(awal),[q,setQ]=useState(''),[mark,setMark]=useState(baca('bookmark'))
   const [s,v]=pos.split(':').map(Number)
   const {data,err}=useApi(pos?'/'+s:'')
   useEffect(()=>{if(data?.ayat&&v>1)document.getElementById('a'+v)?.scrollIntoView()},[data])
   const buka=(p:string)=>{simpan('terakhir',p);setPos(p)}
   if(err)return <p>{err}</p>
   if(!pos)return <>
-    <input placeholder="Cari surah" value={q} onChange={e=>setQ(e.target.value)}/>
+    <div className="cari"><input placeholder="Cari surah" value={q} onChange={e=>setQ(e.target.value)}/>
     <p>{baca('terakhir')&&<button onClick={()=>setPos(baca('terakhir'))}>Terakhir dibaca {baca('terakhir')}</button>} {mark&&<button onClick={()=>buka(mark)}>Bookmark {mark}</button>}</p>
-    <select value="" onChange={e=>buka(e.target.value)}><option value="">Pilih juz</option>{JUZ.map((p,i)=><option key={p} value={p}>Juz {i+1}</option>)}</select>
+    <select value="" onChange={e=>buka(e.target.value)}><option value="">Pilih juz</option>{JUZ.map((p,i)=><option key={p} value={p}>Juz {i+1}</option>)}</select></div>
     {!data&&<p>Memuat...</p>}
     {Array.isArray(data)&&data.filter(x=>(x.namaLatin+x.nomor).toLowerCase().includes(q.toLowerCase())).map(x=><article key={x.nomor} onClick={()=>buka(x.nomor+':1')} tabIndex={0} onKeyDown={e=>e.key==='Enter'&&buka(x.nomor+':1')}><b>{x.nomor}. {x.namaLatin}</b><br/>{x.arti}, {x.jumlahAyat} ayat</article>)}
     <small>Sumber teks dan terjemahan: equran.id</small></>
@@ -77,7 +78,8 @@ function Imsakiyah(){
     <tbody>{Array.from({length:30},(_,i)=>new Date(Date.now()+i*86400000)).map(d=><tr key={+d}><td>{d.toLocaleDateString('id-ID',{day:'numeric',month:'short'})}</td>{times(d,s).map(([n,t])=><td key={n}>{jam(t)}</td>)}</tr>)}</tbody></table></div></>
 }
 export default function Ibadah(){
-  const M:[string,JSX.Element][]=[['Al-Qur’an',<Quran/>],['Doa',<Doa/>],['Dzikir pagi',<Dzikir key="p" waktu="pagi"/>],['Dzikir petang',<Dzikir key="s" waktu="petang"/>],['Kiblat',<Kiblat/>],['Kalender',<Kalender/>],['Imsakiyah',<Imsakiyah/>]]
+  const M:[string,JSX.Element][]=[['Al-Qur’an',<Quran key="q"/>],['Yasin',<Quran key="y" awal="36:1"/>],['Doa',<Doa/>],['Dzikir pagi',<Dzikir key="p" waktu="pagi"/>],['Dzikir petang',<Dzikir key="s" waktu="petang"/>],['Kiblat',<Kiblat/>],['Kalender',<Kalender/>],['Imsakiyah',<Imsakiyah/>]]
   const [i,set]=useState(0)
-  return <><div className="tabs">{M.map(([n],x)=><button key={n} className={x===i?'on':''} onClick={()=>set(x)}>{n}</button>)}</div>{M[i][1]}</>
+  const ikon=[BookOpen,Star,HandHeart,Sunrise,Sunset,Compass,Calendar,Clock]
+  return <><div className="menu-ibadah">{M.map(([n],x)=>{const I=ikon[x];return <button key={n} className={x===i?'on':''} aria-pressed={x===i} onClick={()=>set(x)}><I size={24}/>{n}</button>})}</div>{M[i][1]}</>
 }
