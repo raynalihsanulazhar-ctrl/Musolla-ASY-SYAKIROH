@@ -42,6 +42,7 @@ export function Home(){
       <p>Iqamah {s?.iqamah_menit??10} menit setelah azan.</p>
     </section>
     <div className="pintas">
+      <Link to="/tanya"><HeartHandshake/><b>Tanya Islam</b><span>Tanya jawab agama dengan AI</span></Link>
       <Link to="/infaq"><HeartHandshake/><b>Infaq</b><span>Kirim sedekah dan bukti transfer</span></Link>
       <Link to="/kas"><Wallet/><b>Laporan kas</b><span>Lihat pemasukan dan pengeluaran</span></Link>
       <Link to="/kegiatan"><Calendar/><b>Kegiatan</b><span>Kajian dan agenda musholla</span></Link>

@@ -4,7 +4,7 @@ import Kegiatan from './Kegiatan'
 import {Tpa,Inventaris,Ringkasan,Pengaturan} from './Modul'
 import {db,rp,useRows} from './lib'
 import {Tampilan} from './tampilan'
-import {kirimNotif} from './server'
+import {kirimNotif,ai} from './server'
 
 export default function Admin(){
   const [user,setUser]=useState<boolean|null>(null),[err,setErr]=useState(''),[tab,setTab]=useState('Ringkasan'),[buka,setBuka]=useState(false)
@@ -67,11 +67,20 @@ function Donasi(){
 }
 function Pengumuman(){
   const {rows,reload}=useRows('announcements'),[edit,setEdit]=useState<any>(null)
+  const [catatan,setCatatan]=useState(''),[draf,setDraf]=useState<any>(null),[ke,setKe]=useState(0),[pesan,setPesan]=useState(''),[sibuk,setSibuk]=useState(false)
+  async function tulis(){
+    setSibuk(true);setPesan('AI sedang menulis...')
+    try{const x=await ai('berita',catatan);setEdit(null);setDraf({title:x.judul,body:x.isi});setKe(n=>n+1);setPesan('Draf sudah masuk ke form di bawah. Periksa dulu sebelum diterbitkan.')}
+    catch(e:any){setPesan('Gagal: '+e.message)}
+    setSibuk(false)
+  }
+  const isi=edit??draf
   function save(e:FormEvent<HTMLFormElement>){
     e.preventDefault();const form=e.currentTarget,v=Object.fromEntries(new FormData(form)),t=db.from('announcements')
-    run((edit?t.update(v).eq('id',edit.id):t.insert(v)).select(),()=>{setEdit(null);form.reset();reload()},edit?undefined:d=>kirimNotif('announcements',d[0].id))
+    run((edit?t.update(v).eq('id',edit.id):t.insert(v)).select(),()=>{setEdit(null);setDraf(null);setCatatan('');setPesan('');form.reset();reload()},edit?undefined:d=>kirimNotif('announcements',d[0].id))
   }
-  return <><form onSubmit={save} key={edit?.id??'new'}><input name="title" defaultValue={edit?.title} placeholder="Judul" required/><textarea name="body" defaultValue={edit?.body} placeholder="Isi" required/><button>{edit?'Simpan perubahan':'Terbitkan'}</button></form>
+  return <><article><h3>Bantu tulis dengan AI</h3><label>Catatan singkat (apa, kapan, di mana)<textarea value={catatan} onChange={e=>setCatatan(e.target.value)} maxLength={2000} rows={3} placeholder="kerja bakti minggu jam 7 pagi, bawa sapu"/></label><button type="button" disabled={sibuk||!catatan.trim()} onClick={tulis}>Buat draf</button><p role="status">{pesan}</p></article>
+    <form onSubmit={save} key={edit?.id??'new'+ke}><input name="title" defaultValue={isi?.title} placeholder="Judul" required/><textarea rows={8} name="body" defaultValue={isi?.body} placeholder="Isi" required/><button>{edit?'Simpan perubahan':'Terbitkan'}</button></form>
     {rows.map(r=><article key={r.id}><h3>{r.title}</h3><button onClick={()=>setEdit(r)}>Edit</button> <button onClick={()=>confirm('Hapus?')&&run(db.from('announcements').delete().eq('id',r.id).select(),reload)}>Hapus</button></article>)}</>
 }
 function Tiket(){

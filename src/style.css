@@ -100,3 +100,4 @@ main>.admin{max-width:920px}
 body{overflow-wrap:anywhere}
 form,label{grid-template-columns:minmax(0,1fr)}
 form>*,label>*,input,select,textarea{min-width:0;max-width:100%}
+article>label,article>label textarea{width:100%}article>label{margin-bottom:10px}
