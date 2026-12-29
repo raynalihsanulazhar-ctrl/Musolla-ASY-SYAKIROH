@@ -7,7 +7,7 @@ const kosong=():Cfg=>({teks:{},warna:{},gambar:{},sembunyi:{}})
 let cfg=kosong(),edit=false
 const asal=new WeakMap<Node,{o:string,r:string}>()
 const GAMBAR:[string,string][]=[['logo','Logo di Beranda'],['tpa','Logo TPA'],['qris','Gambar QRIS'],['latar','Latar layar penuh'],['kiri','Hiasan kiri'],['kanan','Hiasan kanan']]
-const FILE:Record<string,string>={logo:'/logo.png',tpa:'/tpa.jpg',qris:'/qris.jpg'}
+const FILE:Record<string,string>={logo:'/logo-ikon.png',tpa:'/tpa.jpg',qris:'/qris.jpg'}
 const WARNA:[string,string,string][]=[['gold','Warna emas / judul','#f2c95c'],['ink','Warna tulisan','#f4f8f4'],['card','Warna kotak','#06301f'],['line','Warna garis','#2f7a55'],['bg','Warna latar','#04261a'],['tombol','Warna tombol','#127349']]
 const BAGIAN:[string,string][]=[['.jadwal','Jadwal salat'],['.pintas','Tombol cepat'],['.tpa-bagian','Info TPA'],['.pengumuman','Pengumuman'],['.alamat','Alamat'],['.salam','Salam']]
 

@@ -4,6 +4,7 @@ import {HeartHandshake,Calendar,ClipboardList,BookOpen,Wallet,Sunrise,Sunset,Sun
 import {useEffect,useState,FormEvent} from 'react'
 import {Coordinates,CalculationParameters,PrayerTimes} from 'adhan'
 import {db,ready,useRows,hijri} from './lib'
+import {Kubah,Siluet} from './Hiasan'
 export const jam=(d:Date)=>d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:zona()})
 
 export const times=(day:Date,s?:any)=>{
@@ -26,13 +27,13 @@ export function Home(){
   const sisa=new Date(+next[1]-+now).toISOString().slice(11,19)
   return <div className="beranda">
     <header className="hero">
-      <p className="salam">Assalamu’alaikum</p>
-      <h1><img className="logo" src="/logo.png" alt="Musholla Asy-Syakiroh, Villa Indah Pulo Timaha"/></h1>
-      <p className="alamat">RT 10/11 RW 021, Bekasi</p>
-      <div className="waktu">
-        <div><div className="clock">{now.toLocaleTimeString('id-ID',{timeZone:zona()})} <small>{label()}</small></div>
-          <p>{now.toLocaleDateString('id-ID',{dateStyle:'full',timeZone:zona()})}<br/>{hijri(now)}</p></div>
-        <div className="berikut"><span>Menuju {next[0]}, {jam(next[1])}</span><strong>{sisa}</strong></div>
+      <Kubah/>
+      <div className="kartu-jam">
+        <p className="salam">Assalamu’alaikum</p>
+        <div className="clock">{now.toLocaleTimeString('id-ID',{timeZone:zona()})} <small>{label()}</small></div>
+        <p className="tanggal"><Calendar size={18}/><span>{now.toLocaleDateString('id-ID',{dateStyle:'full',timeZone:zona()})}</span></p>
+        <p className="tanggal"><Moon size={17}/><span>{hijri(now)}</span></p>
+        <div className="berikut"><span>Menuju {next[0]}, {jam(next[1])}</span><strong>{sisa}</strong><Siluet/></div>
       </div>
     </header>
     <section className="jadwal">

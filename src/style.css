@@ -4,12 +4,12 @@
 main{max-width:1040px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px 110px}
 main>:not(.beranda){max-width:680px;margin-inline:auto}
 h1,h2,h3{line-height:1.25}h2{font-size:1.3rem;font-weight:800;margin:28px 0 12px}h3{margin:0 0 4px;font-size:1.05rem}
-.hero{color:#fff;padding:28px 24px 24px;border-radius:28px;text-align:center;background:radial-gradient(120% 90% at 50% 0,#14684d,var(--em) 45%,var(--em2))}
-.hero h1{margin:0}.logo{width:100%;max-width:460px;display:block;margin:auto}.alamat{margin:6px 0 22px;opacity:.8}
-.waktu{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;text-align:left;border-top:1px solid #fff2;padding-top:18px}
-.waktu p{margin:0;font-size:.95rem}.clock{font-size:clamp(2.8rem,9vw,4.4rem);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
-.berikut{background:var(--gold);color:#22190a;border-radius:20px;padding:14px 24px;display:grid;flex:1 1 220px;max-width:320px;text-align:center}
-.berikut strong{font-size:2.2rem;font-variant-numeric:tabular-nums}
+
+.logo{width:100%;max-width:460px;display:block;margin:auto}
+
+
+
+
 ul,ol{list-style:none;padding:0;margin:0}li{display:flex;justify-content:space-between;gap:8px;padding:12px;border-bottom:1px solid var(--line)}li.on{background:var(--em);color:#fff;border-radius:8px}
 .jadwal ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
 .jadwal li{flex-direction:column;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:60px 60px 14px 14px;padding:22px 6px 14px}
@@ -37,10 +37,10 @@ body::before{left:0;-webkit-mask-image:linear-gradient(90deg,#000 65%,transparen
 body::after{right:0;background:var(--kanan,url(/kanan.jpg)) right bottom/cover;-webkit-mask-image:linear-gradient(270deg,#000 65%,transparent);mask-image:linear-gradient(270deg,#000 65%,transparent)}
 @media(max-width:900px){body::before,body::after{width:55vw;opacity:.3}}
 main{max-width:920px}
-.hero{border:2px solid var(--gold);border-radius:110px 110px 28px 28px;box-shadow:0 0 30px #0008,inset 0 0 40px #0006}
-.salam{margin:0 0 4px;color:var(--gold);font-style:italic}
-.waktu{justify-content:center;text-align:center;border-top-color:#f2c95c66}.waktu>div:first-child{flex:1 1 100%}
-.clock{color:var(--gold)}.berikut{flex:0 1 360px;border-radius:99px;padding:8px 24px}
+
+
+
+
 .jadwal{margin-top:16px;border:1.5px solid var(--line);border-radius:22px;background:var(--card);overflow:hidden;box-shadow:0 8px 30px #0007}
 .jadwal h2{margin:0;padding:14px 20px;background:#0d5434}
 .jadwal ol{display:block;padding:6px 10px}
@@ -62,7 +62,7 @@ nav{background:#05301ff5;border-color:var(--line)}nav a.active{text-shadow:0 0 1
 .menu-ibadah button{display:grid;justify-items:center;align-content:start;gap:6px;padding:12px 4px;font-size:.8rem;line-height:1.25;background:var(--card);border:1px solid var(--line);border-radius:16px;color:var(--ink)}
 .menu-ibadah svg{color:var(--gold)}.menu-ibadah .on{background:var(--gold);color:#22190a}.menu-ibadah .on svg{color:#22190a}
 .cari{display:grid;grid-template-columns:1fr auto;gap:8px}.cari input,.cari select{min-width:0}
-.clock small{font-size:.35em}.jadwal>p button{padding:6px 12px;font-size:.85rem;margin-left:6px}
+.jadwal>p button{padding:6px 12px;font-size:.85rem;margin-left:6px}
 
 /* Halaman pengurus */
 .admin>.tabs{justify-content:center;margin-bottom:24px}
@@ -141,3 +141,28 @@ body:has(.geser) .apung{display:none}
 /* Hapus kegiatan */
 button.hapus{background:#a9322b;border-color:#ffffff33}
 .lewat{opacity:.75}
+
+/* Header Beranda: kubah emas, lentera, bismillah, dan kartu jam */
+@font-face{font-family:'Bismillah';src:url(/bismillah.woff2) format('woff2');font-display:swap}
+.hero{max-width:520px;margin:auto;text-align:center;color:#fff}
+.kubah{position:relative;padding:26px 14px 20px;isolation:isolate}
+.kubah .bingkai{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible;filter:drop-shadow(0 0 8px #f2c95c55)}
+.lentera{position:absolute;top:0;width:clamp(30px,9vw,44px);filter:drop-shadow(0 0 10px #ffc94d99)}
+.lentera.kiri{left:-4px}.lentera.kanan{right:-4px}
+.bismillah{font-family:'Bismillah','Amiri',serif;font-size:clamp(1.6rem,7.4vw,2.5rem);line-height:1.7;margin:0 30px 6px;white-space:nowrap;color:var(--gold);text-shadow:0 1px 0 #7a5513,0 0 14px #f2c95c66}
+.merek{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,16px)}
+.merek img{width:clamp(62px,19vw,92px);flex:none}
+.merek h1{margin:0;text-align:left;border-left:2px solid var(--gold);padding-left:clamp(10px,3vw,16px);font-size:clamp(.85rem,4.6vw,1.6rem);white-space:nowrap;line-height:1.35;text-shadow:0 2px 6px #000a;overflow-wrap:normal}
+.merek h1 span,.merek h1 b{display:block}.merek h1 b{color:var(--gold);font-size:.9em}
+.pemisah{display:block;width:70%;margin:10px auto 4px}
+.alamat{margin:0;font-size:.92rem;opacity:.9}
+.kartu-jam{position:relative;margin-top:30px;padding:34px 14px 14px;border:2px solid var(--gold);border-radius:30px;background:radial-gradient(120% 80% at 50% 0,#12704a,#07482f 55%,#04301f);box-shadow:0 0 0 4px #06331f,0 0 0 5px #f2c95c66,0 14px 34px #000a,inset 0 0 30px #0007}
+.salam{position:absolute;top:-19px;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap;padding:5px 30px;border-radius:99px;font-weight:800;color:#163523;background:linear-gradient(#fff0b8,var(--gold) 55%,#d29a2c);border:1px solid #fff6c9;box-shadow:0 4px 12px #0008}
+.salam::before,.salam::after{content:"\2756";position:absolute;top:50%;transform:translateY(-50%);left:10px;font-size:.8em}.salam::after{left:auto;right:10px}
+.clock{font-size:clamp(2.9rem,14vw,4.6rem);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;background:linear-gradient(#fff3c0 15%,var(--gold) 55%,#c48d22 85%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 3px #000a)}
+.clock small{font-size:.32em;margin-left:4px}
+.tanggal{display:flex;justify-content:center;align-items:center;gap:8px;margin:2px 0}.tanggal svg{flex:none;color:var(--gold)}
+.berikut{position:relative;display:grid;justify-items:center;margin-top:14px;padding:12px 16px 40px;overflow:hidden;border-radius:34px;color:#14321f;background:linear-gradient(#fff0b3,var(--gold) 60%,#e2ab3b);border:2px solid #fff3bd;box-shadow:0 6px 16px #0008,inset 0 0 18px #b9801c66}
+.berikut span{font-weight:800;font-size:1.05rem}.berikut strong{font-size:1.9rem;line-height:1.25;font-variant-numeric:tabular-nums}
+.siluet{position:absolute;left:0;bottom:-1px;width:100%;height:38px;fill:#0b5436}
+@media print{.lentera,.bingkai,.siluet{display:none}}
